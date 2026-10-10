@@ -1,12 +1,9 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { ProjectList } from './features/projects/components/project-list/project-list';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [ProjectList],
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('taskflow');
-}
+export class App {}

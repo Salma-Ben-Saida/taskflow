@@ -6,6 +6,7 @@ import { TaskList } from '../task-list/task-list';
   selector: 'app-project-card',
   imports: [TaskList],
   templateUrl: './project-card.html',
+  host: { class: 'block' },
 })
 export class ProjectCard {
   project = input.required<Project>();

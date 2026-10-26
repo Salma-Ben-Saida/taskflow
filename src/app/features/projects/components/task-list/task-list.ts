@@ -1,8 +1,13 @@
 import { Component, input } from '@angular/core';
+import { DatePipe, NgClass } from '@angular/common';
 import { Task } from '../../models/task.model';
+import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
+import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
+import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
+
 
 @Component({
-  imports: [],
+  imports: [NgClass, DatePipe, TruncatePipe, DeadlinePipe, HighlightDirective],
   selector: 'app-task-list',
   styleUrl: './task-list.css',
   templateUrl: './task-list.html',

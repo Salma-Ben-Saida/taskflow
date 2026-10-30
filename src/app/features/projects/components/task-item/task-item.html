@@ -22,6 +22,20 @@
     </span>
   </div>
 
+  @if (showAssignee()) {
+  <p class="text-xs text-gray-500 mt-2">
+    Assigné à :
+
+    @if (assigneeName()) {
+      <span class="font-medium text-gray-700">
+        {{ assigneeName() }}
+      </span>
+    } @else {
+      <span class="italic">Non assigné</span>
+    }
+  </p>
+}
+
   <!-- Description -->
   @if (task().description) {
     <p class="text-sm text-gray-600 mt-2">

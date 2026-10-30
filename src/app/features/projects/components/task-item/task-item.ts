@@ -28,6 +28,10 @@ export class TaskItem {
 
   // Required input received from the parent
   task = input.required<Task>();
+  showAssignee = input<boolean>(false);
+
+// Name of the assigned user, provided by TaskList
+assigneeName = input<string | null>(null);
 
   // CSS classes according to task status
   statusClass(status: Task['status']): string {

@@ -40,7 +40,10 @@
 </div>
 
   <div class="flex-1">
-    <app-task-list [tasks]="project().tasks | slice:0:3" />
+    <app-task-list
+  [tasks]="project().tasks | slice:0:3"
+  [showAssignee]="true"
+/>
   </div>
 
   <button

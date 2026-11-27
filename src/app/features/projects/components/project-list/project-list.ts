@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Project } from '../../models/project.model';
+import { TaskStatusChange } from '../../models/task.model';
 import { ProjectService } from '../../../../core/services/project.service';
 import { ProjectCard } from '../project-card/project-card';
 
@@ -28,5 +29,21 @@ export class ProjectList {
 
   onProjectSelected(project: Project): void {
     console.log(project);
+  }
+
+  // NEW: immutable update
+  onTaskStatusChange({ projectId, taskId, status }: TaskStatusChange): void {
+    this.projects.update(projects =>
+      projects.map(project =>
+        project.id !== projectId
+          ? project
+          : {
+              ...project,
+              tasks: project.tasks.map(task =>
+                task.id !== taskId ? task : { ...task, status }
+              ),
+            }
+      )
+    );
   }
 }

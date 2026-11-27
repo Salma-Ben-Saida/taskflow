@@ -12,10 +12,11 @@
 
       <li>
         <app-task-item
-          [task]="task"
-          [showAssignee]="showAssignee()"
-          [assigneeName]="getAssigneeName(task.assigneeId)"
-        />
+  [task]="task"
+  [showAssignee]="showAssignee()"
+  [assigneeName]="getAssigneeName(task.assigneeId)"
+  (taskStatusChange)="onStatusChange(task.id, $event)"
+/>
       </li>
 
     }

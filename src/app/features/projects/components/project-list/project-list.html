@@ -7,9 +7,10 @@
 
   <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr">
     @for (project of filteredProjects(); track project.id) {
-      <app-project-card
+            <app-project-card
         [project]="project"
-        (projectSelected)="onProjectSelected($event)" />
+        (projectSelected)="onProjectSelected($event)"
+        (taskStatusChange)="onTaskStatusChange($event)" />
     } @empty {
       <p class="text-gray-500">Aucun projet trouvé.</p>
     }

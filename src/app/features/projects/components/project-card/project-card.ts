@@ -1,16 +1,17 @@
 import { Component, computed, input, output } from '@angular/core';
 import {
   CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle,
-  PercentPipe, SlicePipe, UpperCasePipe,
+  PercentPipe, UpperCasePipe,
 } from '@angular/common';
 import { Project } from '../../models/project.model';
+import { TaskStatus, TaskStatusChange } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
 
 @Component({
   selector: 'app-project-card',
   imports: [
     TaskList, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
-    PercentPipe, DecimalPipe, SlicePipe, KeyValuePipe,
+    PercentPipe, DecimalPipe, KeyValuePipe,
   ],
   templateUrl: './project-card.html',
   host: { class: 'block' },
@@ -19,8 +20,20 @@ export class ProjectCard {
   project = input.required<Project>();
   projectSelected = output<Project>();
 
+  // NEW: event sent to the parent (ProjectList)
+  taskStatusChange = output<TaskStatusChange>();
+
   selectProject(): void {
     this.projectSelected.emit(this.project());
+  }
+
+  // NEW: adds the projectId then forwards upward
+  onTaskStatusChange(event: { taskId: number; status: TaskStatus }): void {
+    this.taskStatusChange.emit({
+      projectId: this.project().id,
+      taskId: event.taskId,
+      status: event.status,
+    });
   }
 
   statusClass(status: Project['status']): string {
@@ -31,10 +44,16 @@ export class ProjectCard {
     };
     return map[status];
   }
+
+  // NEW: number of finished tasks
+  completedCount = computed(
+    () => this.project().tasks.filter(t => t.status === 'Terminé').length
+  );
+
+  // CHANGED: now uses completedCount
   completionRate = computed(() => {
-    const tasks = this.project().tasks;
-    if (tasks.length === 0) return 0;
-    return tasks.filter(t => t.status === 'Terminé').length / tasks.length;
+    const total = this.project().tasks.length;
+    return total === 0 ? 0 : this.completedCount() / total;
   });
 
   averageCost = computed(() => {

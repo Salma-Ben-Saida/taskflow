@@ -7,7 +7,6 @@
 
   <!-- Task title -->
   <div class="flex items-start justify-between gap-3">
-
     <h3 class="font-semibold text-gray-900">
       {{ task().title }}
     </h3>
@@ -16,25 +15,23 @@
     <span
       class="text-xs font-semibold px-2 py-1 rounded-full whitespace-nowrap"
       [ngClass]="statusClass(task().status)">
-
       {{ task().status }}
-
     </span>
   </div>
 
+  <!-- Assignee -->
   @if (showAssignee()) {
-  <p class="text-xs text-gray-500 mt-2">
-    Assigné à :
-
-    @if (assigneeName()) {
-      <span class="font-medium text-gray-700">
-        {{ assigneeName() }}
-      </span>
-    } @else {
-      <span class="italic">Non assigné</span>
-    }
-  </p>
-}
+    <p class="text-xs text-gray-500 mt-2">
+      Assigné à :
+      @if (assigneeName()) {
+        <span class="font-medium text-gray-700">
+          {{ assigneeName() }}
+        </span>
+      } @else {
+        <span class="italic">Non assigné</span>
+      }
+    </p>
+  }
 
   <!-- Description -->
   @if (task().description) {
@@ -46,45 +43,39 @@
   <!-- Priority -->
   <p class="text-sm mt-3">
     Priorité :
-
     <span
       class="font-semibold"
       [ngClass]="priorityClass(task().priority)">
-
       @switch (task().priority) {
-
         @case ('Haute') {
           ▲ Haute
         }
-
         @case ('Moyenne') {
           ● Moyenne
         }
-
         @case ('Basse') {
           ▼ Basse
         }
-
       }
-
     </span>
   </p>
 
   <!-- Deadline -->
   <p class="text-xs text-gray-500 mt-2">
-
     @if (task().dueDate; as due) {
-
       Échéance : {{ due | date:'dd/MM/yyyy' }}
-
       · {{ due | deadline:task().status }}
-
     } @else {
-
       {{ task().dueDate | deadline:task().status }}
-
     }
-
   </p>
+
+  <!-- Status change button -->
+  <button
+    type="button"
+    (click)="changeStatus()"
+    class="mt-3 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg">
+    Changer le statut
+  </button>
 
 </article>

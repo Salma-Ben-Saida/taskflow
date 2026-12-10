@@ -1,1 +1,9 @@
-<p>empty-state works!</p>
+<div
+  class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center">
+  <span class="text-4xl" aria-hidden="true">{{ icon() }}</span>
+  <p class="mt-3 text-base font-semibold text-slate-800">{{ title() }}</p>
+  @if (message()) {
+    <p class="mt-1 max-w-sm text-sm text-slate-500">{{ message() }}</p>
+  }
+  <div class="mt-4"><ng-content /></div>
+</div>

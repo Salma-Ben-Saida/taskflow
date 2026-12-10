@@ -1,3 +1,78 @@
-<div class="max-w-7xl mx-auto p-6 grid gap-4 md:grid-cols-2">
-  @for (u of users(); track u.id) { <app-user-card [user]="u" /> }
+<div class="max-w-7xl mx-auto p-6 space-y-6">
+
+  <!-- En-tête du panneau -->
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Équipe</h2>
+      <p class="text-sm text-gray-500">
+        {{ users().length }} membre{{ users().length > 1 ? 's' : '' }} · {{ activeCount() }} actif{{ activeCount() > 1 ? 's' : '' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <input
+      type="text"
+      placeholder="Rechercher un membre..."
+      aria-label="Rechercher un membre"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+    <select
+      aria-label="Filtrer par rôle"
+      [ngModel]="roleFilter()"
+      (ngModelChange)="roleFilter.set($event)"
+      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-52">
+      <option value="all">Tous les rôles</option>
+      @for (r of roles; track r) {
+        <option [value]="r">{{ r }}</option>
+      }
+    </select>
+
+    <select
+      aria-label="Filtrer par activité"
+      [ngModel]="activeFilter()"
+      (ngModelChange)="activeFilter.set($event)"
+      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-44">
+      <option value="all">Tous</option>
+      <option value="active">Actifs</option>
+      <option value="inactive">Inactifs</option>
+    </select>
+  </div>
+
+  @if (error(); as message) {
+    <div role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <span>⚠ {{ message }}</span>
+      <button type="button" (click)="retry()"
+        class="rounded-lg border border-red-300 bg-white px-3 py-1 font-medium hover:bg-red-100">
+        Réessayer
+      </button>
+    </div>
+  }
+
+  <div class="grid gap-4 md:grid-cols-2 auto-rows-fr">
+    @for (u of filteredUsers(); track u.id) {
+      <app-user-card
+        [user]="u"
+        [taskCount]="workload().get(u.id)?.total ?? 0"
+        [doneCount]="workload().get(u.id)?.done ?? 0" />
+    } @empty {
+      @if (loading()) {
+        <div class="h-28 animate-pulse rounded-xl bg-gray-200"></div>
+      } @else if (!error()) {
+        <div class="md:col-span-2">
+          <app-empty-state icon="👥" title="Aucun membre trouvé" message="Modifiez vos filtres pour élargir la recherche.">
+            <button type="button" (click)="resetFilters()"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
+              Réinitialiser les filtres
+            </button>
+          </app-empty-state>
+        </div>
+      }
+    }
+  </div>
+
 </div>

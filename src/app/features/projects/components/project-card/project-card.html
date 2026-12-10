@@ -2,45 +2,51 @@
 <div class="bg-white shadow-md rounded-xl p-8 space-y-5 h-full min-h-[32rem] flex flex-col">
 
   <div class="flex items-start justify-between gap-2">
-    <h2 class="text-xl font-bold text-gray-900">
+    <h2 class="min-w-0 truncate text-xl font-bold text-gray-900" [title]="project().name">
       {{ project().name | uppercase }}
     </h2>
 
-    <span
-  class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap shrink-0"
-  [class]="statusClass(project().status)">
-  {{ project().status }}
-</span>
+    <div class="flex items-center gap-2 shrink-0">
+      <span
+        class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap"
+        [class]="statusClass(project().status)">
+        {{ project().status }}
+      </span>
+
+      <button
+        type="button"
+        (click)="favorites.toggle(project().id)"
+        class="text-2xl leading-none"
+        [class]="favorites.isFavorite(project().id) ? 'text-yellow-500' : 'text-gray-300 hover:text-yellow-400'"
+        [attr.aria-pressed]="favorites.isFavorite(project().id)"
+        [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+        {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
+      </button>
+    </div>
   </div>
 
-  <p class="text-sm text-gray-600">
+  <p class="text-sm text-gray-600 line-clamp-2 min-h-10">
     {{ project().description }}
   </p>
 
+  <!-- Bloc d'indicateurs : toujours les mêmes lignes pour aligner toutes les cartes -->
   <div class="text-sm text-gray-700 space-y-1">
 
     <p>Début : {{ project().startDate | date:'dd MMMM y' }}</p>
     <p>Budget : {{ project().budget | currency:'TND':'code':'1.2-2' }}</p>
+    <p>Tâches terminées : {{ completedCount() }} / {{ project().tasks.length }}</p>
+    <p>Réalisation : {{ completionRate() | percent:'1.0-0' }}</p>
+    <p>Coût moyen / tâche : {{ averageCost() | number:'1.0-0' }}</p>
 
-    @if (project().tasks.length > 0) {
-      <p>
-        Tâches terminées : {{ completedCount() }} / {{ project().tasks.length }}
-      </p>
-
-      <p>Réalisation : {{ completionRate() | percent:'1.0-0' }}</p>
-
-      <p>Coût moyen / tâche : {{ averageCost() | number:'1.0-0' }}</p>
-
-      <div class="w-full bg-gray-200 rounded-full h-2">
-        <div
-          class="h-2 rounded-full"
-          [ngStyle]="{
-            'width': (completionRate() * 100) + '%',
-            'background-color': barColor
-          }">
-        </div>
+    <div class="w-full bg-gray-200 rounded-full h-2">
+      <div
+        class="h-2 rounded-full"
+        [ngStyle]="{
+          'width': (completionRate() * 100) + '%',
+          'background-color': barColor
+        }">
       </div>
-    }
+    </div>
 
     @if (project().tasks.length === 0) {
       <p class="italic">Aucune tâche pour le moment</p>
@@ -61,33 +67,69 @@
   </div>
 
   <div class="flex-1">
-  <app-task-list
-    [tasks]="showAllTasks()
-      ? project().tasks
-      : (project().tasks | slice:0:3)"
-    [showAssignee]="true"
-    (taskStatusChange)="onTaskStatusChange($event)"
-  />
+    <div class="mb-3 flex items-center justify-between gap-2">
+      <h3 class="text-sm font-semibold text-gray-700">Tâches</h3>
+      <button
+        type="button"
+        (click)="openAddTask()"
+        class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
+        + Ajouter une tâche
+      </button>
+    </div>
 
-  @if (project().tasks.length > 3) {
+    <app-task-list
+      [tasks]="showAllTasks()
+        ? project().tasks
+        : (project().tasks | slice:0:3)"
+      [showAssignee]="true"
+      (taskStatusChange)="onTaskStatusChange($event)"
+      (taskEdit)="openEditTask($event)"
+    />
+
+    @if (project().tasks.length > 3) {
+      <button
+        type="button"
+        (click)="toggleTasks()"
+        class="mt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+        @if (showAllTasks()) {
+          Voir moins ▲
+        } @else {
+          Voir toutes les tâches ({{ project().tasks.length }}) ▼
+        }
+      </button>
+    }
+  </div>
+
+  <div class="mt-auto space-y-2">
     <button
       type="button"
-      (click)="toggleTasks()"
-      class="mt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800">
-      @if (showAllTasks()) {
-        Voir moins ▲
-      } @else {
-        Voir toutes les tâches ({{ project().tasks.length }}) ▼
-      }
+      (click)="selectProject()"
+      class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-3 rounded-lg transition-colors">
+      Sélectionner
     </button>
-  }
+
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" (click)="editRequested.emit(project())"
+        class="border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 rounded-lg transition-colors">
+        Modifier
+      </button>
+      <button type="button" (click)="deleteRequested.emit(project())"
+        class="border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-medium py-2 rounded-lg transition-colors">
+        Supprimer
+      </button>
+    </div>
+  </div>
+
 </div>
 
-  <button
-  type="button"
-  (click)="selectProject()"
-  class="mt-auto w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-3 rounded-lg transition-colors">
-  Sélectionner
-</button>
-
-</div>
+@if (taskFormOpen()) {
+  <app-modal
+    [title]="editingTask() ? 'Modifier la tâche' : 'Nouvelle tâche · ' + project().name"
+    (closed)="closeTaskForm()">
+    <app-task-form
+      [task]="editingTask()"
+      [saving]="savingTask()"
+      (saved)="onTaskSaved($event)"
+      (cancelled)="closeTaskForm()" />
+  </app-modal>
+}

@@ -2,6 +2,14 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
 
+## API locale (json-server)
+
+```bash
+npm install
+npm run api   # http://localhost:3000  (équivaut à : npx json-server --watch db.json --port 3000)
+npm start     # dans un second terminal
+```
+
 ## Development server
 
 To start a local development server, run:

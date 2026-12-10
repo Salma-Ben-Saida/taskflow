@@ -23,6 +23,8 @@ export class TaskItem {
 
   // NEW: event sent to the parent (TaskList)
   taskStatusChange = output<TaskStatus>();
+  // Demande de modification : le parent affiche TaskForm
+  editRequested = output<void>();
 
   // NEW: status cycle
   private readonly nextStatus: Record<TaskStatus, TaskStatus> = {

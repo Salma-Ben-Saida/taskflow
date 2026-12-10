@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   imports: [],
@@ -6,4 +6,8 @@ import { Component } from '@angular/core';
   styleUrl: './empty-state.css',
   templateUrl: './empty-state.html',
 })
-export class EmptyState {}
+export class EmptyState {
+  icon = input('📭');
+  title = input.required<string>();
+  message = input('');
+}

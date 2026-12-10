@@ -1,0 +1,128 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-5">
+
+  <!-- Titre -->
+  <div>
+    <label for="tf-title" class="field-label">Titre <span class="text-red-500" aria-hidden="true">*</span></label>
+    <input
+      id="tf-title" type="text" formControlName="title"
+      placeholder="Ex. : Développer la page d'accueil"
+      class="field-input"
+      [class.is-invalid]="showError('title')"
+      [class.is-valid]="showValid('title')" />
+    @if (showError('title')) {
+      @let errors = control('title').errors;
+      @if (errors?.['required']) {
+        <p class="field-error">Le titre est obligatoire.</p>
+      } @else if (errors?.['blank']) {
+        <p class="field-error">Le titre ne peut pas contenir uniquement des espaces.</p>
+      } @else if (errors?.['minlength']) {
+        <p class="field-error">
+          Minimum {{ errors?.['minlength'].requiredLength }} caractères
+          ({{ errors?.['minlength'].actualLength }} saisis).
+        </p>
+      }
+    }
+  </div>
+
+  <!-- Description -->
+  <div>
+    <label for="tf-description" class="field-label">Description</label>
+    <textarea
+      id="tf-description" rows="3" formControlName="description"
+      placeholder="Détails de la tâche (facultatif)…"
+      class="field-input resize-y"
+      [class.is-invalid]="showError('description')"></textarea>
+    <div class="flex items-start justify-between gap-3">
+      @if (showError('description')) {
+        <p class="field-error">La description ne doit pas dépasser 200 caractères.</p>
+      } @else {
+        <span></span>
+      }
+      <p class="field-hint" [class.text-red-600]="form.controls.description.value.length > 200">
+        {{ form.controls.description.value.length }} / 200
+      </p>
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <!-- Priorité -->
+    <div>
+      <label for="tf-priority" class="field-label">Priorité <span class="text-red-500" aria-hidden="true">*</span></label>
+      <select id="tf-priority" formControlName="priority" class="field-input"
+        [class.is-invalid]="showError('priority')">
+        @for (p of priorities; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+      @if (showError('priority')) {
+        <p class="field-error">La priorité est obligatoire.</p>
+      }
+    </div>
+
+    <!-- Statut -->
+    <div>
+      <label for="tf-status" class="field-label">Statut <span class="text-red-500" aria-hidden="true">*</span></label>
+      <select id="tf-status" formControlName="status" class="field-input"
+        [class.is-invalid]="showError('status') || groupError">
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+      @if (showError('status')) {
+        <p class="field-error">Le statut est obligatoire.</p>
+      }
+    </div>
+
+    <!-- Date d'échéance -->
+    <div>
+      <label for="tf-due" class="field-label">Date d'échéance <span class="text-red-500" aria-hidden="true">*</span></label>
+      <input id="tf-due" type="date" formControlName="dueDate" class="field-input"
+        [class.is-invalid]="showError('dueDate') || groupError"
+        [class.is-valid]="showValid('dueDate')" />
+      @if (showError('dueDate')) {
+        @if (control('dueDate').errors?.['required']) {
+          <p class="field-error">La date d'échéance est obligatoire.</p>
+        } @else if (control('dueDate').errors?.['pastDate']) {
+          <p class="field-error">La date d'échéance ne peut pas être dans le passé.</p>
+        }
+      }
+    </div>
+
+    <!-- Utilisateur assigné -->
+    <div>
+      <label for="tf-assignee" class="field-label">Utilisateur assigné</label>
+      <select id="tf-assignee" formControlName="assigneeId" class="field-input">
+        <option [ngValue]="null">Non assigné</option>
+        @for (u of users(); track u.id) {
+          <option [ngValue]="u.id">{{ u.name }}@if (!u.active) { (inactif) }</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Erreur de groupe -->
+  @if (groupError) {
+    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
+      Une tâche « Terminé » doit avoir une date d'échéance renseignée.
+    </p>
+  }
+
+  <p class="text-xs text-slate-500">
+    <span class="text-red-500">*</span> Champ obligatoire
+  </p>
+
+  <!-- Actions -->
+  <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+    <button type="button" class="btn-secondary" (click)="cancelled.emit()" [disabled]="saving()">
+      Annuler
+    </button>
+    <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) {
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
+        Enregistrement…
+      } @else {
+        {{ isEdit() ? 'Modifier la tâche' : 'Ajouter la tâche' }}
+      }
+    </button>
+  </div>
+</form>

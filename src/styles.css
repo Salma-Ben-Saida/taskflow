@@ -1,1 +1,42 @@
 @import "tailwindcss";/* You can add global styles to this file, and also import other style files */
+
+/* Styles réutilisables des formulaires et boutons (même charte : indigo / gris) */
+@layer components {
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-gray-700;
+  }
+  .field-input {
+    @apply block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-500;
+  }
+  .field-input.is-invalid {
+    @apply border-red-500 bg-red-50 focus:ring-red-500;
+  }
+  .field-input.is-valid {
+    @apply border-green-500 focus:ring-green-500;
+  }
+  .field-error {
+    @apply mt-1.5 text-xs font-medium text-red-600;
+  }
+  .field-hint {
+    @apply mt-1.5 text-xs text-gray-500;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-indigo-600 text-white hover:bg-indigo-700;
+  }
+  .btn-secondary {
+    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+  }
+  .btn-danger {
+    @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+}

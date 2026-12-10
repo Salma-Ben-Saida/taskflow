@@ -70,12 +70,20 @@
     }
   </p>
 
-  <!-- Status change button -->
-  <button
-    type="button"
-    (click)="changeStatus()"
-    class="mt-3 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg">
-    Changer le statut
-  </button>
+  <!-- Actions -->
+  <div class="mt-3 flex gap-2">
+    <button
+      type="button"
+      (click)="changeStatus()"
+      class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg">
+      Changer le statut
+    </button>
+    <button
+      type="button"
+      (click)="editRequested.emit()"
+      class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
+      Modifier
+    </button>
+  </div>
 
 </article>

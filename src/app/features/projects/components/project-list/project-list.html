@@ -1,18 +1,118 @@
 <div class="max-w-7xl mx-auto p-6 space-y-6">
-  <input
-    type="text"
-    placeholder="Rechercher un projet..."
-    [(ngModel)]="searchTerm"
-    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
 
-  <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
-    @for (project of filteredProjects(); track project.id) {
-            <app-project-card
-        [project]="project"
-        (projectSelected)="onProjectSelected($event)"
-        (taskStatusChange)="onTaskStatusChange($event)" />
-    } @empty {
-      <p class="text-gray-500">Aucun projet trouvé.</p>
-    }
+  <!-- Barre d'outils -->
+  <div class="flex flex-col gap-3 lg:flex-row">
+    <input
+      type="text"
+      placeholder="Rechercher un projet..."
+      aria-label="Rechercher un projet"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="setSearch($event)"
+      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+    <select
+      aria-label="Filtrer par statut"
+      [ngModel]="statusFilter()"
+      (ngModelChange)="setStatus($event)"
+      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:w-52">
+      <option value="all">Tous les statuts</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+
+    <button
+      type="button"
+      (click)="toggleFavorites()"
+      [attr.aria-pressed]="favoritesOnly()"
+      class="border rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+      [class]="favoritesOnly()
+        ? 'border-yellow-400 bg-yellow-50 text-yellow-800'
+        : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'">
+      {{ favoritesOnly() ? '★' : '☆' }} Favoris
+    </button>
+
+    <button
+      type="button"
+      (click)="openCreate()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg whitespace-nowrap transition-colors">
+      + Nouveau projet
+    </button>
   </div>
+
+  <!-- Erreur de chargement -->
+  @if (error(); as message) {
+    <div role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <span>⚠ {{ message }}</span>
+      <button type="button" (click)="retry()"
+        class="rounded-lg border border-red-300 bg-white px-3 py-1 font-medium hover:bg-red-100">
+        Réessayer
+      </button>
+    </div>
+  }
+
+  @if (loading() && projects().length === 0) {
+    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Chargement des projets">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="h-[32rem] animate-pulse rounded-xl bg-gray-200"></div>
+      }
+    </div>
+  } @else {
+    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
+      @for (project of pagedProjects(); track project.id) {
+        <app-project-card
+          [project]="project"
+          (projectSelected)="onProjectSelected($event)"
+          (taskStatusChange)="onTaskStatusChange($event)"
+          (editRequested)="openEdit($event)"
+          (deleteRequested)="onDeleteRequested($event)" />
+      } @empty {
+        @if (!error()) {
+          <div class="md:col-span-2 lg:col-span-3">
+            <app-empty-state
+              icon="🔎"
+              title="Aucun projet trouvé"
+              message="Modifiez votre recherche ou vos filtres, ou créez un nouveau projet." />
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+      <app-pagination
+        class="flex-1"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [total]="filteredProjects().length"
+        (pageChange)="goToPage($event)" />
+
+      @if (filteredProjects().length > 0) {
+        <label class="flex items-center gap-2 text-sm text-gray-600">
+          Par page
+          <select
+            [ngModel]="pageSize()"
+            (ngModelChange)="setPageSize($event)"
+            class="border border-gray-300 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            @for (size of pageSizes; track size) {
+              <option [ngValue]="size">{{ size }}</option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+  }
 </div>
+
+@if (formState(); as state) {
+  <app-modal
+    [title]="state.project ? 'Modifier le projet' : 'Nouveau projet'"
+    (closed)="closeForm()">
+    <app-project-form
+      [project]="state.project"
+      [saving]="saving()"
+      (saved)="onProjectSaved($event)"
+      (cancelled)="closeForm()" />
+  </app-modal>
+}

@@ -1,8 +1,7 @@
-import { Component, input, inject, signal, output } from '@angular/core';
+import { Component, input, inject, output } from '@angular/core';
 import { Task, TaskStatus } from '../../models/task.model';
 import { TaskItem } from '../task-item/task-item';
 import { UserService } from '../../../../core/services/user.service';
-import { User } from '../../../users/models/user.model';
 
 @Component({
   selector: 'app-task-list',
@@ -16,15 +15,15 @@ export class TaskList {
   tasks = input.required<Task[]>();
   showAssignee = input<boolean>(false);
 
-  // NEW: event sent to the parent (ProjectCard)
+  // Event sent to the parent (ProjectCard)
   taskStatusChange = output<{ taskId: number; status: TaskStatus }>();
+  taskEdit = output<Task>();
 
-  users = signal<User[]>([]);
+  // Liste partagée : une seule requête HTTP pour tous les TaskList
+  users = this.userService.users;
 
   constructor() {
-    this.userService.getUsers().subscribe(users => {
-      this.users.set(users);
-    });
+    this.userService.loadUsers();
   }
 
   getAssigneeName(assigneeId?: number): string | null {
@@ -32,7 +31,6 @@ export class TaskList {
     return this.users().find(user => user.id === assigneeId)?.name ?? null;
   }
 
-  // NEW: called when a TaskItem emits
   onStatusChange(taskId: number, status: TaskStatus): void {
     this.taskStatusChange.emit({ taskId, status });
   }

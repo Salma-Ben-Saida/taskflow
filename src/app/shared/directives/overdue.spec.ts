@@ -1,8 +1,7 @@
-import { Overdue } from './overdue';
+import { OverdueDirective } from './overdue';
 
-describe('Overdue', () => {
+describe('OverdueDirective', () => {
   it('should create an instance', () => {
-    const directive = new Overdue();
-    expect(directive).toBeTruthy();
+    expect(new OverdueDirective()).toBeTruthy();
   });
 });

@@ -1,0 +1,3141 @@
+diff --git a/README.md b/README.md
+index b098a45..b59ee2c 100644
+--- a/README.md
++++ b/README.md
+@@ -2,6 +2,14 @@
+ 
+ This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
+ 
++## API locale (json-server)
++
++```bash
++npm install
++npm run api   # http://localhost:3000  (équivaut à : npx json-server --watch db.json --port 3000)
++npm start     # dans un second terminal
++```
++
+ ## Development server
+ 
+ To start a local development server, run:
+diff --git a/db.json b/db.json
+new file mode 100644
+index 0000000..558014e
+--- /dev/null
++++ b/db.json
+@@ -0,0 +1,172 @@
++{
++  "projects": [
++    {
++      "id": 1,
++      "name": "Refonte du site web",
++      "description": "Nouvelle identité visuelle et nouvelle navigation.",
++      "status": "En cours",
++      "tasks": [
++        {
++          "id": 1,
++          "title": "Maquettes de l’accueil",
++          "priority": "Haute",
++          "status": "Terminé",
++          "assigneeId": 1,
++          "dueDate": "2026-09-10",
++          "description": "Créer les maquettes haute fidélité de la page d’accueil pour validation par le client avant l’intégration."
++        },
++        {
++          "id": 2,
++          "title": "Intégration du header",
++          "priority": "Moyenne",
++          "status": "Terminé",
++          "assigneeId": 1,
++          "dueDate": "2026-09-20"
++        },
++        {
++          "id": 3,
++          "title": "Formulaire de contact",
++          "priority": "Moyenne",
++          "status": "En cours",
++          "assigneeId": 1,
++          "dueDate": "2026-10-02",
++          "description": "Développer le formulaire de contact avec validation des champs et envoi de la demande vers l’équipe support."
++        },
++        {
++          "id": 4,
++          "title": "Optimisation des images",
++          "priority": "Basse",
++          "status": "En attente",
++          "assigneeId": 1,
++          "dueDate": "2026-10-30"
++        },
++        {
++          "id": 5,
++          "title": "Tests responsive",
++          "priority": "Haute",
++          "status": "En attente",
++          "assigneeId": 3,
++          "dueDate": "2026-11-15",
++          "description": "Tester l’affichage sur mobile et tablette."
++        }
++      ],
++      "startDate": "2026-10-05",
++      "budget": 15000
++    },
++    {
++      "id": 2,
++      "name": "Application mobile",
++      "description": "Version mobile de TaskFlow.",
++      "status": "En attente",
++      "tasks": [
++        {
++          "id": 6,
++          "title": "Choix de la stack",
++          "priority": "Haute",
++          "status": "Terminé",
++          "assigneeId": 1,
++          "dueDate": "2026-09-15"
++        },
++        {
++          "id": 7,
++          "title": "Authentification",
++          "priority": "Haute",
++          "status": "En cours",
++          "assigneeId": 2,
++          "dueDate": "2026-10-25",
++          "description": "Mettre en place l’authentification des utilisateurs sur l’application mobile avec gestion de la session."
++        },
++        {
++          "id": 8,
++          "title": "Écran de profil",
++          "priority": "Moyenne",
++          "status": "En attente",
++          "assigneeId": 1,
++          "dueDate": "2026-10-01"
++        },
++        {
++          "id": 9,
++          "title": "Notifications push",
++          "priority": "Basse",
++          "status": "En attente"
++        }
++      ],
++      "startDate": "2026-09-09",
++      "budget": 20000
++    },
++    {
++      "id": 3,
++      "name": "Migration base de données",
++      "description": "Passage vers un nouveau serveur.",
++      "status": "En cours",
++      "tasks": [
++        {
++          "id": 10,
++          "title": "Audit du schéma",
++          "priority": "Haute",
++          "status": "Terminé",
++          "assigneeId": 2,
++          "dueDate": "2026-09-05"
++        },
++        {
++          "id": 11,
++          "title": "Script de migration",
++          "priority": "Haute",
++          "status": "Terminé",
++          "assigneeId": 2,
++          "dueDate": "2026-09-25"
++        },
++        {
++          "id": 12,
++          "title": "Validation des données",
++          "priority": "Moyenne",
++          "status": "En cours",
++          "assigneeId": 3,
++          "dueDate": "2026-10-20",
++          "description": "Vérifier la cohérence des données migrées en comparant les volumes et les contenus avec l’ancien serveur."
++        }
++      ],
++      "startDate": "2026-07-01",
++      "budget": 40000
++    },
++    {
++      "id": 4,
++      "name": "Documentation technique",
++      "description": "Guide développeur.",
++      "status": "En attente",
++      "tasks": [],
++      "startDate": "2026-09-04",
++      "budget": 3000
++    }
++  ],
++  "users": [
++    {
++      "id": 1,
++      "name": "Amira Ben Salah",
++      "email": "amira@taskflow.tn",
++      "role": "Développeur",
++      "active": true
++    },
++    {
++      "id": 2,
++      "name": "Youssef Trabelsi",
++      "email": "youssef@taskflow.tn",
++      "role": "Chef de projet",
++      "active": true
++    },
++    {
++      "id": 3,
++      "name": "Sarra Mejri",
++      "email": "sarra@taskflow.tn",
++      "role": "Testeur",
++      "active": false
++    },
++    {
++      "id": 4,
++      "name": "Karim Jlassi",
++      "email": "karim@taskflow.tn",
++      "role": "Designer",
++      "active": true
++    }
++  ]
++}
+diff --git a/package.json b/package.json
+index 32338aa..37aee68 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,8 @@
+     "build": "ng build",
+     "watch": "ng build --watch --configuration development",
+     "test": "ng test",
+-    "serve:ssr:taskflow": "node dist/taskflow/server/server.mjs"
++    "serve:ssr:taskflow": "node dist/taskflow/server/server.mjs",
++    "api": "json-server --watch db.json --port 3000"
+   },
+   "private": true,
+   "packageManager": "npm@11.19.0",
+@@ -34,6 +35,7 @@
+     "@types/express": "^5.0.1",
+     "@types/node": "^22.12.0",
+     "jsdom": "^30.0.0",
++    "json-server": "^0.17.4",
+     "prettier": "^3.8.1",
+     "typescript": "~6.0.2",
+     "vitest": "^5.0.0"
+diff --git a/src/app/app.config.ts b/src/app/app.config.ts
+index 999b904..38ef07e 100644
+--- a/src/app/app.config.ts
++++ b/src/app/app.config.ts
+@@ -1,5 +1,6 @@
+ import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+ import { registerLocaleData } from '@angular/common';
++import { provideHttpClient, withFetch } from '@angular/common/http';
+ import localeFr from '@angular/common/locales/fr';
+ 
+ import { provideRouter } from '@angular/router';
+@@ -11,8 +12,9 @@ registerLocaleData(localeFr);
+ export const appConfig: ApplicationConfig = {
+   providers: [
+     provideBrowserGlobalErrorListeners(),
+-    provideRouter(routes), provideClientHydration(),
++    provideRouter(routes),
++    provideClientHydration(),
++    provideHttpClient(withFetch()),
+     { provide: LOCALE_ID, useValue: 'fr' },
+   ]
+ };
+-
+diff --git a/src/app/app.html b/src/app/app.html
+index e7ea71a..155f6a9 100644
+--- a/src/app/app.html
++++ b/src/app/app.html
+@@ -1,27 +1,7 @@
+ 
+ <div class="min-h-screen bg-slate-50">
+ 
+-  <!-- Application Header -->
+-  <header class="bg-white border-b border-gray-200 shadow-sm">
+-    <div class="max-w-7xl mx-auto px-6 py-5">
+-
+-      <div class="flex items-center gap-3">
+-        <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center">
+-          <span class="text-white text-2xl font-bold">T</span>
+-        </div>
+-
+-        <div>
+-          <h1 class="text-2xl font-bold text-gray-900">
+-            TaskFlow
+-          </h1>
+-          <p class="text-sm text-gray-500">
+-            Gestion des projets et des tâches
+-          </p>
+-        </div>
+-      </div>
+-
+-    </div>
+-  </header>
++  <app-header />
+ 
+   <!-- Main Content -->
+   <main class="max-w-7xl mx-auto py-6">
+@@ -29,4 +9,6 @@
+     <app-user-list />
+   </main>
+ 
++  <app-toast-container />
++
+ </div>
+diff --git a/src/app/app.routes.server.ts b/src/app/app.routes.server.ts
+index ffd37b1..9f76b37 100644
+--- a/src/app/app.routes.server.ts
++++ b/src/app/app.routes.server.ts
+@@ -1,8 +1,10 @@
+ import { RenderMode, ServerRoute } from '@angular/ssr';
+ 
++// Les données viennent de json-server (http://localhost:3000) : on évite le
++// pré-rendu au build, qui échouerait si l'API n'est pas démarrée.
+ export const serverRoutes: ServerRoute[] = [
+   {
+     path: '**',
+-    renderMode: RenderMode.Prerender
++    renderMode: RenderMode.Client
+   }
+ ];
+diff --git a/src/app/app.spec.ts b/src/app/app.spec.ts
+index 75f4492..2383ca9 100644
+--- a/src/app/app.spec.ts
++++ b/src/app/app.spec.ts
+@@ -1,3 +1,5 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { TestBed } from '@angular/core/testing';
+ import { App } from './app';
+ 
+@@ -5,20 +7,19 @@ describe('App', () => {
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
+       imports: [App],
+-    })
+-      .compileComponents();
++      providers: [provideHttpClient(), provideHttpClientTesting()],
++    }).compileComponents();
+   });
+ 
+   it('should create the app', () => {
+     const fixture = TestBed.createComponent(App);
+-    const app = fixture.componentInstance;
+-    expect(app).toBeTruthy();
++    expect(fixture.componentInstance).toBeTruthy();
+   });
+ 
+-  it('should render title', async () => {
++  it('should render the title', async () => {
+     const fixture = TestBed.createComponent(App);
+     await fixture.whenStable();
+     const compiled = fixture.nativeElement as HTMLElement;
+-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, taskflow');
++    expect(compiled.querySelector('h1')?.textContent).toContain('TaskFlow');
+   });
+ });
+diff --git a/src/app/app.ts b/src/app/app.ts
+index 7fd96ee..d722ebf 100644
+--- a/src/app/app.ts
++++ b/src/app/app.ts
+@@ -1,10 +1,12 @@
+ import { Component } from '@angular/core';
+ import { ProjectList} from './features/projects/components/project-list/project-list';
+ import { UserList } from './features/users/components/user-list/user-list';
++import { AppHeader } from './shared/components/app-header/app-header';
++import { ToastContainer } from './shared/components/toast-container/toast-container';
+ 
+ @Component({
+   selector: 'app-root',
+-  imports: [ProjectList, UserList],
++  imports: [AppHeader, ProjectList, UserList, ToastContainer],
+   templateUrl: './app.html',
+ })
+-export class App {}
+\ No newline at end of file
++export class App {}
+diff --git a/src/app/core/api.config.ts b/src/app/core/api.config.ts
+new file mode 100644
+index 0000000..dd4c7c4
+--- /dev/null
++++ b/src/app/core/api.config.ts
+@@ -0,0 +1,2 @@
++/** URL de base de l'API json-server (npm run api). */
++export const API_URL = 'http://localhost:3000';
+diff --git a/src/app/core/services/favorites.service.spec.ts b/src/app/core/services/favorites.service.spec.ts
+new file mode 100644
+index 0000000..3153712
+--- /dev/null
++++ b/src/app/core/services/favorites.service.spec.ts
+@@ -0,0 +1,22 @@
++import { TestBed } from '@angular/core/testing';
++import { FavoritesService } from './favorites.service';
++
++describe('FavoritesService', () => {
++  let service: FavoritesService;
++
++  beforeEach(() => {
++    localStorage.clear();
++    TestBed.configureTestingModule({});
++    service = TestBed.inject(FavoritesService);
++  });
++
++  it('toggles a favorite and updates the count', () => {
++    expect(service.count()).toBe(0);
++    service.toggle(1);
++    expect(service.isFavorite(1)).toBe(true);
++    expect(service.count()).toBe(1);
++    service.toggle(1);
++    expect(service.isFavorite(1)).toBe(false);
++    expect(service.count()).toBe(0);
++  });
++});
+diff --git a/src/app/core/services/favorites.service.ts b/src/app/core/services/favorites.service.ts
+new file mode 100644
+index 0000000..548c4c7
+--- /dev/null
++++ b/src/app/core/services/favorites.service.ts
+@@ -0,0 +1,41 @@
++import { Injectable, computed, signal } from '@angular/core';
++
++const STORAGE_KEY = 'taskflow.favorites';
++
++@Injectable({ providedIn: 'root' })
++export class FavoritesService {
++  private readonly ids = signal<ReadonlySet<number>>(new Set(this.read()));
++
++  /** Nombre de projets favoris (affiché dans l'en-tête). */
++  readonly count = computed(() => this.ids().size);
++
++  isFavorite(projectId: number): boolean {
++    return this.ids().has(projectId);
++  }
++
++  toggle(projectId: number): void {
++    this.ids.update(current => {
++      const next = new Set(current);
++      if (!next.delete(projectId)) next.add(projectId);
++      return next;
++    });
++    this.write();
++  }
++
++  private read(): number[] {
++    try {
++      const raw = localStorage.getItem(STORAGE_KEY);
++      return raw ? (JSON.parse(raw) as number[]) : [];
++    } catch {
++      return [];
++    }
++  }
++
++  private write(): void {
++    try {
++      localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.ids()]));
++    } catch {
++      /* stockage indisponible : les favoris restent en mémoire */
++    }
++  }
++}
+diff --git a/src/app/core/services/notification.service.ts b/src/app/core/services/notification.service.ts
+new file mode 100644
+index 0000000..f7182b0
+--- /dev/null
++++ b/src/app/core/services/notification.service.ts
+@@ -0,0 +1,37 @@
++import { Injectable, signal } from '@angular/core';
++
++export type NotificationType = 'success' | 'error' | 'info';
++
++export interface Notification {
++  id: number;
++  type: NotificationType;
++  message: string;
++}
++
++@Injectable({ providedIn: 'root' })
++export class NotificationService {
++  readonly notifications = signal<Notification[]>([]);
++  private nextId = 1;
++
++  success(message: string): void {
++    this.show('success', message);
++  }
++
++  error(message: string): void {
++    this.show('error', message, 7000);
++  }
++
++  info(message: string): void {
++    this.show('info', message);
++  }
++
++  dismiss(id: number): void {
++    this.notifications.update(list => list.filter(n => n.id !== id));
++  }
++
++  private show(type: NotificationType, message: string, duration = 4000): void {
++    const id = this.nextId++;
++    this.notifications.update(list => [...list, { id, type, message }]);
++    setTimeout(() => this.dismiss(id), duration);
++  }
++}
+diff --git a/src/app/core/services/project.service.spec.ts b/src/app/core/services/project.service.spec.ts
+index 3f9393e..5cd55cf 100644
+--- a/src/app/core/services/project.service.spec.ts
++++ b/src/app/core/services/project.service.spec.ts
+@@ -1,15 +1,81 @@
++import { provideHttpClient } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+ import { TestBed } from '@angular/core/testing';
++import { API_URL } from '../api.config';
++import { Project } from '../../features/projects/models/project.model';
+ import { ProjectService } from './project.service';
+ 
++const project = (id: number): Project => ({
++  id,
++  name: `Projet ${id}`,
++  description: 'Description du projet',
++  status: 'En cours',
++  tasks: [],
++  startDate: '2026-10-01',
++  budget: 1000,
++});
++
+ describe('ProjectService', () => {
+   let service: ProjectService;
++  let http: HttpTestingController;
+ 
+   beforeEach(() => {
+-    TestBed.configureTestingModule({});
++    TestBed.configureTestingModule({
++      providers: [provideHttpClient(), provideHttpClientTesting()],
++    });
+     service = TestBed.inject(ProjectService);
++    http = TestBed.inject(HttpTestingController);
+   });
+ 
++  afterEach(() => http.verify());
++
+   it('should be created', () => {
+     expect(service).toBeTruthy();
+   });
++
++  it('loads projects into the signal and toggles loading', () => {
++    service.getProjects().subscribe();
++    expect(service.loading()).toBe(true);
++
++    http.expectOne(`${API_URL}/projects`).flush([project(1), project(2)]);
++
++    expect(service.loading()).toBe(false);
++    expect(service.projects().length).toBe(2);
++  });
++
++  it('exposes an error message when loading fails', () => {
++    service.getProjects().subscribe({ error: () => undefined });
++    http.expectOne(`${API_URL}/projects`).error(new ProgressEvent('error'));
++    expect(service.error()).toContain('npm run api');
++  });
++
++  it('adds a project with POST and updates the signal immutably', () => {
++    service.projects.set([project(1)]);
++    const before = service.projects();
++
++    service.addProject({ ...project(0), tasks: [] }).subscribe();
++    const req = http.expectOne(`${API_URL}/projects`);
++    expect(req.request.method).toBe('POST');
++    expect(req.request.body.id).toBe(2);
++    req.flush({ ...project(2) });
++
++    expect(service.projects().length).toBe(2);
++    expect(service.projects()).not.toBe(before);
++  });
++
++  it('updates a project with PATCH', () => {
++    service.projects.set([project(1)]);
++    service.updateProject(1, { name: 'Nouveau nom' }).subscribe();
++    const req = http.expectOne(`${API_URL}/projects/1`);
++    expect(req.request.method).toBe('PATCH');
++    req.flush({ ...project(1), name: 'Nouveau nom' });
++    expect(service.projects()[0].name).toBe('Nouveau nom');
++  });
++
++  it('deletes a project', () => {
++    service.projects.set([project(1), project(2)]);
++    service.deleteProject(1).subscribe();
++    http.expectOne(`${API_URL}/projects/1`).flush(null);
++    expect(service.projects().map(p => p.id)).toEqual([2]);
++  });
+ });
+diff --git a/src/app/core/services/project.service.ts b/src/app/core/services/project.service.ts
+index 816f318..be0c948 100644
+--- a/src/app/core/services/project.service.ts
++++ b/src/app/core/services/project.service.ts
+@@ -1,20 +1,78 @@
+-import { Injectable } from '@angular/core';
+-import { Observable, of } from 'rxjs';
++import { HttpClient } from '@angular/common/http';
++import { Injectable, inject, signal } from '@angular/core';
++import { Observable, catchError, finalize, tap, throwError } from 'rxjs';
++import { API_URL } from '../api.config';
++import { httpErrorMessage } from '../utils/http-error';
+ import { Project } from '../../features/projects/models/project.model';
+-import { PROJECTS } from '../../features/projects/data/projects.data';
+ 
++/** Données nécessaires pour créer un projet (l'id est généré par le service). */
++export type NewProject = Omit<Project, 'id' | 'tasks'> & Partial<Pick<Project, 'tasks'>>;
+ 
+ @Injectable({ providedIn: 'root' })
+ export class ProjectService {
++  private readonly http = inject(HttpClient);
++  private readonly url = `${API_URL}/projects`;
+ 
+   // Identifiant unique de cette instance
+   readonly instanceId = Math.random().toString(36).substring(2, 9);
+ 
++  /** État partagé : tous les composants lisent ce Signal. */
++  readonly projects = signal<Project[]>([]);
++  readonly loading = signal(false);
++  readonly error = signal<string | null>(null);
++
++  private loaded = false;
++
+   constructor() {
+     console.log('ProjectService créé. ID =', this.instanceId);
+   }
+ 
++  /** GET /projects : met à jour le Signal et les indicateurs de chargement. */
+   getProjects(): Observable<Project[]> {
+-    return of(PROJECTS);
++    this.loading.set(true);
++    this.error.set(null);
++    return this.http.get<Project[]>(this.url).pipe(
++      tap(projects => this.projects.set(projects)),
++      catchError(err => {
++        this.error.set(httpErrorMessage(err));
++        return throwError(() => err);
++      }),
++      finalize(() => this.loading.set(false)),
++    );
++  }
++
++  /** Charge les projets une seule fois (appelable depuis plusieurs composants). */
++  loadProjects(force = false): void {
++    if (this.loaded && !force) return;
++    this.loaded = true;
++    this.getProjects().subscribe({ error: () => (this.loaded = false) });
++  }
++
++  /** POST /projects */
++  addProject(project: NewProject): Observable<Project> {
++    const body: Project = { ...project, tasks: project.tasks ?? [], id: this.nextId() };
++    return this.http.post<Project>(this.url, body).pipe(
++      tap(created => this.projects.update(list => [...list, created])),
++    );
++  }
++
++  /** PATCH /projects/:id */
++  updateProject(id: number, changes: Partial<Project>): Observable<Project> {
++    return this.http.patch<Project>(`${this.url}/${id}`, changes).pipe(
++      tap(updated =>
++        this.projects.update(list => list.map(p => (p.id === id ? updated : p))),
++      ),
++    );
++  }
++
++  /** DELETE /projects/:id */
++  deleteProject(id: number): Observable<void> {
++    return this.http.delete<void>(`${this.url}/${id}`).pipe(
++      tap(() => this.projects.update(list => list.filter(p => p.id !== id))),
++    );
++  }
++
++  private nextId(): number {
++    return this.projects().reduce((max, p) => Math.max(max, p.id), 0) + 1;
+   }
+ }
+diff --git a/src/app/core/services/task.service.ts b/src/app/core/services/task.service.ts
+new file mode 100644
+index 0000000..317cb04
+--- /dev/null
++++ b/src/app/core/services/task.service.ts
+@@ -0,0 +1,46 @@
++import { Injectable, inject } from '@angular/core';
++import { Observable, map, throwError } from 'rxjs';
++import { ProjectService } from './project.service';
++import { Task } from '../../features/projects/models/task.model';
++
++/**
++ * Dans db.json, les tâches sont imbriquées dans chaque projet.
++ * Chaque opération sur une tâche est donc un PATCH du tableau `tasks`
++ * du projet concerné (via ProjectService, qui met aussi à jour le Signal).
++ */
++@Injectable({ providedIn: 'root' })
++export class TaskService {
++  private readonly projectService = inject(ProjectService);
++
++  addTask(projectId: number, task: Omit<Task, 'id'>): Observable<Task> {
++    const project = this.projectService.projects().find(p => p.id === projectId);
++    if (!project) return throwError(() => new Error(`Projet ${projectId} introuvable.`));
++
++    const created: Task = { ...task, id: this.nextId() };
++    return this.projectService
++      .updateProject(projectId, { tasks: [...project.tasks, created] })
++      .pipe(map(() => created));
++  }
++
++  updateTask(id: number, task: Partial<Task>): Observable<Task> {
++    const project = this.projectService.projects().find(p => p.tasks.some(t => t.id === id));
++    if (!project) return throwError(() => new Error(`Tâche ${id} introuvable.`));
++
++    const current = project.tasks.find(t => t.id === id)!;
++    const updated: Task = { ...current, ...task, id };
++    return this.projectService
++      .updateProject(project.id, {
++        tasks: project.tasks.map(t => (t.id === id ? updated : t)),
++      })
++      .pipe(map(() => updated));
++  }
++
++  private nextId(): number {
++    return (
++      this.projectService
++        .projects()
++        .flatMap(p => p.tasks)
++        .reduce((max, t) => Math.max(max, t.id), 0) + 1
++    );
++  }
++}
+diff --git a/src/app/core/services/user.service.spec.ts b/src/app/core/services/user.service.spec.ts
+index 1045cd2..ef7187c 100644
+--- a/src/app/core/services/user.service.spec.ts
++++ b/src/app/core/services/user.service.spec.ts
+@@ -1,15 +1,33 @@
++import { provideHttpClient } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+ import { TestBed } from '@angular/core/testing';
++import { API_URL } from '../api.config';
+ import { UserService } from './user.service';
+ 
+ describe('UserService', () => {
+   let service: UserService;
++  let http: HttpTestingController;
+ 
+   beforeEach(() => {
+-    TestBed.configureTestingModule({});
++    TestBed.configureTestingModule({
++      providers: [provideHttpClient(), provideHttpClientTesting()],
++    });
+     service = TestBed.inject(UserService);
++    http = TestBed.inject(HttpTestingController);
+   });
+ 
++  afterEach(() => http.verify());
++
+   it('should be created', () => {
+     expect(service).toBeTruthy();
+   });
++
++  it('loads users only once with loadUsers()', () => {
++    service.loadUsers();
++    service.loadUsers();
++    http
++      .expectOne(`${API_URL}/users`)
++      .flush([{ id: 1, name: 'A', email: 'a@a.tn', role: 'Designer', active: true }]);
++    expect(service.users().length).toBe(1);
++  });
+ });
+diff --git a/src/app/core/services/user.service.ts b/src/app/core/services/user.service.ts
+index e594c13..5a5bebb 100644
+--- a/src/app/core/services/user.service.ts
++++ b/src/app/core/services/user.service.ts
+@@ -1,23 +1,50 @@
+-import { Injectable } from '@angular/core';
+-import { Observable, of } from 'rxjs';
++import { HttpClient } from '@angular/common/http';
++import { Injectable, inject, signal } from '@angular/core';
++import { Observable, catchError, finalize, of, tap, throwError } from 'rxjs';
++import { API_URL } from '../api.config';
++import { httpErrorMessage } from '../utils/http-error';
+ import { User } from '../../features/users/models/user.model';
+-import { USERS } from '../../features/users/data/users.data';
+-
+ 
+ @Injectable({ providedIn: 'root' })
+ export class UserService {
++  private readonly http = inject(HttpClient);
++  private readonly url = `${API_URL}/users`;
+ 
+   readonly instanceId = Math.random().toString(36).substring(2, 9);
+ 
++  readonly users = signal<User[]>([]);
++  readonly loading = signal(false);
++  readonly error = signal<string | null>(null);
++
++  private loaded = false;
++
+   constructor() {
+     console.log('UserService créé. ID =', this.instanceId);
+   }
+ 
+   getUsers(): Observable<User[]> {
+-    return of(USERS);
++    this.loading.set(true);
++    this.error.set(null);
++    return this.http.get<User[]>(this.url).pipe(
++      tap(users => this.users.set(users)),
++      catchError(err => {
++        this.error.set(httpErrorMessage(err));
++        return throwError(() => err);
++      }),
++      finalize(() => this.loading.set(false)),
++    );
++  }
++
++  /** Charge les utilisateurs une seule fois, quel que soit le nombre de composants. */
++  loadUsers(force = false): void {
++    if (this.loaded && !force) return;
++    this.loaded = true;
++    this.getUsers().subscribe({ error: () => (this.loaded = false) });
+   }
+ 
+   getUserById(id: number): Observable<User | undefined> {
+-    return of(USERS.find(user => user.id === id));
++    return this.http.get<User>(`${this.url}/${id}`).pipe(
++      catchError(() => of(undefined)),
++    );
+   }
+ }
+diff --git a/src/app/core/utils/http-error.ts b/src/app/core/utils/http-error.ts
+new file mode 100644
+index 0000000..e3d3d61
+--- /dev/null
++++ b/src/app/core/utils/http-error.ts
+@@ -0,0 +1,15 @@
++import { HttpErrorResponse } from '@angular/common/http';
++
++/** Transforme une erreur HTTP en message lisible pour l'utilisateur. */
++export function httpErrorMessage(err: unknown): string {
++  if (err instanceof HttpErrorResponse) {
++    if (err.status === 0) {
++      return 'Serveur injoignable. Lancez « npm run api » puis réessayez.';
++    }
++    if (err.status === 404) {
++      return 'Ressource introuvable (404).';
++    }
++    return `Erreur ${err.status} : ${err.statusText || 'la requête a échoué'}.`;
++  }
++  return err instanceof Error ? err.message : 'Une erreur inattendue est survenue.';
++}
+diff --git a/src/app/features/projects/components/project-card/project-card.html b/src/app/features/projects/components/project-card/project-card.html
+index 07564c2..b3e3456 100644
+--- a/src/app/features/projects/components/project-card/project-card.html
++++ b/src/app/features/projects/components/project-card/project-card.html
+@@ -2,45 +2,51 @@
+ <div class="bg-white shadow-md rounded-xl p-8 space-y-5 h-full min-h-[32rem] flex flex-col">
+ 
+   <div class="flex items-start justify-between gap-2">
+-    <h2 class="text-xl font-bold text-gray-900">
++    <h2 class="min-w-0 truncate text-xl font-bold text-gray-900" [title]="project().name">
+       {{ project().name | uppercase }}
+     </h2>
+ 
+-    <span
+-  class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap shrink-0"
+-  [class]="statusClass(project().status)">
+-  {{ project().status }}
+-</span>
++    <div class="flex items-center gap-2 shrink-0">
++      <span
++        class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap"
++        [class]="statusClass(project().status)">
++        {{ project().status }}
++      </span>
++
++      <button
++        type="button"
++        (click)="favorites.toggle(project().id)"
++        class="text-2xl leading-none"
++        [class]="favorites.isFavorite(project().id) ? 'text-yellow-500' : 'text-gray-300 hover:text-yellow-400'"
++        [attr.aria-pressed]="favorites.isFavorite(project().id)"
++        [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
++        {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
++      </button>
++    </div>
+   </div>
+ 
+-  <p class="text-sm text-gray-600">
++  <p class="text-sm text-gray-600 line-clamp-2 min-h-10">
+     {{ project().description }}
+   </p>
+ 
++  <!-- Bloc d'indicateurs : toujours les mêmes lignes pour aligner toutes les cartes -->
+   <div class="text-sm text-gray-700 space-y-1">
+ 
+     <p>Début : {{ project().startDate | date:'dd MMMM y' }}</p>
+     <p>Budget : {{ project().budget | currency:'TND':'code':'1.2-2' }}</p>
+-
+-    @if (project().tasks.length > 0) {
+-      <p>
+-        Tâches terminées : {{ completedCount() }} / {{ project().tasks.length }}
+-      </p>
+-
+-      <p>Réalisation : {{ completionRate() | percent:'1.0-0' }}</p>
+-
+-      <p>Coût moyen / tâche : {{ averageCost() | number:'1.0-0' }}</p>
+-
+-      <div class="w-full bg-gray-200 rounded-full h-2">
+-        <div
+-          class="h-2 rounded-full"
+-          [ngStyle]="{
+-            'width': (completionRate() * 100) + '%',
+-            'background-color': barColor
+-          }">
+-        </div>
++    <p>Tâches terminées : {{ completedCount() }} / {{ project().tasks.length }}</p>
++    <p>Réalisation : {{ completionRate() | percent:'1.0-0' }}</p>
++    <p>Coût moyen / tâche : {{ averageCost() | number:'1.0-0' }}</p>
++
++    <div class="w-full bg-gray-200 rounded-full h-2">
++      <div
++        class="h-2 rounded-full"
++        [ngStyle]="{
++          'width': (completionRate() * 100) + '%',
++          'background-color': barColor
++        }">
+       </div>
+-    }
++    </div>
+ 
+     @if (project().tasks.length === 0) {
+       <p class="italic">Aucune tâche pour le moment</p>
+@@ -61,33 +67,69 @@
+   </div>
+ 
+   <div class="flex-1">
+-  <app-task-list
+-    [tasks]="showAllTasks()
+-      ? project().tasks
+-      : (project().tasks | slice:0:3)"
+-    [showAssignee]="true"
+-    (taskStatusChange)="onTaskStatusChange($event)"
+-  />
+-
+-  @if (project().tasks.length > 3) {
++    <div class="mb-3 flex items-center justify-between gap-2">
++      <h3 class="text-sm font-semibold text-gray-700">Tâches</h3>
++      <button
++        type="button"
++        (click)="openAddTask()"
++        class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
++        + Ajouter une tâche
++      </button>
++    </div>
++
++    <app-task-list
++      [tasks]="showAllTasks()
++        ? project().tasks
++        : (project().tasks | slice:0:3)"
++      [showAssignee]="true"
++      (taskStatusChange)="onTaskStatusChange($event)"
++      (taskEdit)="openEditTask($event)"
++    />
++
++    @if (project().tasks.length > 3) {
++      <button
++        type="button"
++        (click)="toggleTasks()"
++        class="mt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800">
++        @if (showAllTasks()) {
++          Voir moins ▲
++        } @else {
++          Voir toutes les tâches ({{ project().tasks.length }}) ▼
++        }
++      </button>
++    }
++  </div>
++
++  <div class="mt-auto space-y-2">
+     <button
+       type="button"
+-      (click)="toggleTasks()"
+-      class="mt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+-      @if (showAllTasks()) {
+-        Voir moins ▲
+-      } @else {
+-        Voir toutes les tâches ({{ project().tasks.length }}) ▼
+-      }
++      (click)="selectProject()"
++      class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-3 rounded-lg transition-colors">
++      Sélectionner
+     </button>
+-  }
+-</div>
+ 
+-  <button
+-  type="button"
+-  (click)="selectProject()"
+-  class="mt-auto w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-3 rounded-lg transition-colors">
+-  Sélectionner
+-</button>
++    <div class="grid grid-cols-2 gap-2">
++      <button type="button" (click)="editRequested.emit(project())"
++        class="border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 rounded-lg transition-colors">
++        Modifier
++      </button>
++      <button type="button" (click)="deleteRequested.emit(project())"
++        class="border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-medium py-2 rounded-lg transition-colors">
++        Supprimer
++      </button>
++    </div>
++  </div>
+ 
+ </div>
++
++@if (taskFormOpen()) {
++  <app-modal
++    [title]="editingTask() ? 'Modifier la tâche' : 'Nouvelle tâche · ' + project().name"
++    (closed)="closeTaskForm()">
++    <app-task-form
++      [task]="editingTask()"
++      [saving]="savingTask()"
++      (saved)="onTaskSaved($event)"
++      (cancelled)="closeTaskForm()" />
++  </app-modal>
++}
+diff --git a/src/app/features/projects/components/project-card/project-card.spec.ts b/src/app/features/projects/components/project-card/project-card.spec.ts
+index cd90ad3..91abd2d 100644
+--- a/src/app/features/projects/components/project-card/project-card.spec.ts
++++ b/src/app/features/projects/components/project-card/project-card.spec.ts
+@@ -1,21 +1,44 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { ProjectCard } from './project-card';
++import { Project } from '../../models/project.model';
++
++const PROJECT: Project = {
++  id: 1,
++  name: 'Refonte',
++  description: 'Description du projet',
++  status: 'En cours',
++  tasks: [],
++  startDate: '2026-10-01',
++  budget: 1000,
++};
+ 
+ describe('ProjectCard', () => {
+-  let component: ProjectCard;
+   let fixture: ComponentFixture<ProjectCard>;
+ 
+   beforeEach(async () => {
++    localStorage.clear();
+     await TestBed.configureTestingModule({
+       imports: [ProjectCard],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
+     }).compileComponents();
+ 
+     fixture = TestBed.createComponent(ProjectCard);
+-    component = fixture.componentInstance;
++    fixture.componentRef.setInput('project', PROJECT);
+     await fixture.whenStable();
+   });
+ 
+   it('should create', () => {
+-    expect(component).toBeTruthy();
++    expect(fixture.componentInstance).toBeTruthy();
++  });
++
++  it('toggles the favorite star', async () => {
++    const el = fixture.nativeElement as HTMLElement;
++    const star = el.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
++    expect(star.textContent).toContain('☆');
++    star.click();
++    await fixture.whenStable();
++    expect(star.textContent).toContain('★');
+   });
+ });
+diff --git a/src/app/features/projects/components/project-card/project-card.ts b/src/app/features/projects/components/project-card/project-card.ts
+index 2d60cb5..1573511 100644
+--- a/src/app/features/projects/components/project-card/project-card.ts
++++ b/src/app/features/projects/components/project-card/project-card.ts
+@@ -1,38 +1,56 @@
+-import { Component, computed, input, output, signal } from '@angular/core';
++import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+ import {
+   CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle,
+   PercentPipe, UpperCasePipe, SlicePipe,
+ } from '@angular/common';
++import { finalize } from 'rxjs';
+ import { Project } from '../../models/project.model';
+-import { TaskStatus, TaskStatusChange } from '../../models/task.model';
++import { Task, TaskStatus, TaskStatusChange } from '../../models/task.model';
+ import { TaskList } from '../task-list/task-list';
++import { TaskForm, TaskFormValue } from '../task-form/task-form';
++import { Modal } from '../../../../shared/components/modal/modal';
++import { FavoritesService } from '../../../../core/services/favorites.service';
++import { NotificationService } from '../../../../core/services/notification.service';
++import { TaskService } from '../../../../core/services/task.service';
++import { httpErrorMessage } from '../../../../core/utils/http-error';
+ 
+ @Component({
+   selector: 'app-project-card',
+   imports: [
+-    TaskList, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
++    TaskList, TaskForm, Modal, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
+     PercentPipe, DecimalPipe, KeyValuePipe, SlicePipe
+   ],
+   templateUrl: './project-card.html',
+   host: { class: 'block' },
+ })
+ export class ProjectCard {
++  private readonly taskService = inject(TaskService);
++  private readonly notifications = inject(NotificationService);
++  protected readonly favorites = inject(FavoritesService);
++
+   project = input.required<Project>();
+   projectSelected = output<Project>();
++  taskStatusChange = output<TaskStatusChange>();
++  editRequested = output<Project>();
++  deleteRequested = output<Project>();
++
+   showAllTasks = signal(false);
+ 
+-toggleTasks(): void {
+-  this.showAllTasks.update(value => !value);
+-}
++  // ----- TaskForm (création / modification d'une tâche) -----
++  protected readonly taskFormOpen = signal(false);
++  protected readonly editingTask = signal<Task | null>(null);
++  protected readonly savingTask = signal(false);
++  private readonly taskForm = viewChild(TaskForm);
+ 
+-  // NEW: event sent to the parent (ProjectList)
+-  taskStatusChange = output<TaskStatusChange>();
++  toggleTasks(): void {
++    this.showAllTasks.update(value => !value);
++  }
+ 
+   selectProject(): void {
+     this.projectSelected.emit(this.project());
+   }
+ 
+-  // NEW: adds the projectId then forwards upward
++  // Adds the projectId then forwards upward
+   onTaskStatusChange(event: { taskId: number; status: TaskStatus }): void {
+     this.taskStatusChange.emit({
+       projectId: this.project().id,
+@@ -41,6 +59,44 @@ toggleTasks(): void {
+     });
+   }
+ 
++  protected openAddTask(): void {
++    this.editingTask.set(null);
++    this.taskFormOpen.set(true);
++  }
++
++  protected openEditTask(task: Task): void {
++    this.editingTask.set(task);
++    this.taskFormOpen.set(true);
++  }
++
++  protected closeTaskForm(): void {
++    if (this.savingTask()) return;
++    this.taskFormOpen.set(false);
++    this.editingTask.set(null);
++  }
++
++  /** Reçoit la tâche validée émise par TaskForm et l'enregistre via HTTP. */
++  protected onTaskSaved(value: TaskFormValue): void {
++    const editing = this.editingTask();
++    const request$ = editing
++      ? this.taskService.updateTask(editing.id, value)
++      : this.taskService.addTask(this.project().id, value);
++
++    this.savingTask.set(true);
++    request$.pipe(finalize(() => this.savingTask.set(false))).subscribe({
++      next: task => {
++        this.taskForm()?.reset();
++        this.taskFormOpen.set(false);
++        this.editingTask.set(null);
++        this.showAllTasks.set(true);
++        this.notifications.success(
++          editing ? `Tâche « ${task.title} » modifiée.` : `Tâche « ${task.title} » ajoutée.`,
++        );
++      },
++      error: err => this.notifications.error(httpErrorMessage(err)),
++    });
++  }
++
+   statusClass(status: Project['status']): string {
+     const map: Record<Project['status'], string> = {
+       'En attente': 'bg-yellow-100 text-yellow-800',
+@@ -50,12 +106,10 @@ toggleTasks(): void {
+     return map[status];
+   }
+ 
+-  // NEW: number of finished tasks
+   completedCount = computed(
+     () => this.project().tasks.filter(t => t.status === 'Terminé').length
+   );
+ 
+-  // CHANGED: now uses completedCount
+   completionRate = computed(() => {
+     const total = this.project().tasks.length;
+     return total === 0 ? 0 : this.completedCount() / total;
+@@ -78,4 +132,4 @@ toggleTasks(): void {
+     if (pct <= 66) return '#f59e0b';
+     return '#22c55e';
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/features/projects/components/project-form/project-form.html b/src/app/features/projects/components/project-form/project-form.html
+new file mode 100644
+index 0000000..0c7344e
+--- /dev/null
++++ b/src/app/features/projects/components/project-form/project-form.html
+@@ -0,0 +1,154 @@
++<form #projectForm="ngForm" (ngSubmit)="onSubmit(projectForm)" novalidate class="space-y-6">
++
++  <!-- ===== Informations générales ===== -->
++  <fieldset ngModelGroup="general" #general="ngModelGroup" class="space-y-5">
++    <legend class="mb-1 flex w-full items-center justify-between">
++      <span class="text-sm font-bold uppercase tracking-wide text-slate-500">
++        Informations générales
++      </span>
++      @if (general.touched || general.dirty) {
++        <span
++          class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
++          [class]="general.valid
++            ? 'bg-emerald-100 text-emerald-700'
++            : 'bg-red-100 text-red-700'">
++          {{ general.valid ? '✓ Complet' : 'À corriger' }}
++        </span>
++      }
++    </legend>
++
++    <!-- Nom -->
++    <div>
++      <label for="pf-name" class="field-label">Nom du projet <span class="text-red-500" aria-hidden="true">*</span></label>
++      <input
++        id="pf-name" name="name" type="text" required minlength="3"
++        placeholder="Ex. : Refonte du site web"
++        [(ngModel)]="model.name" #name="ngModel"
++        class="field-input"
++        [class.is-invalid]="name.invalid && (name.touched || name.dirty)"
++        [class.is-valid]="name.valid && (name.touched || name.dirty)" />
++      @if (name.invalid && (name.touched || name.dirty)) {
++        @if (name.errors?.['required']) {
++          <p class="field-error">Le nom du projet est obligatoire.</p>
++        } @else if (name.errors?.['minlength']) {
++          <p class="field-error">
++            Minimum {{ name.errors?.['minlength'].requiredLength }} caractères
++            ({{ name.errors?.['minlength'].actualLength }} saisis).
++          </p>
++        }
++      }
++    </div>
++
++    <!-- Description -->
++    <div>
++      <label for="pf-description" class="field-label">Description <span class="text-red-500" aria-hidden="true">*</span></label>
++      <textarea
++        id="pf-description" name="description" rows="3" required minlength="10"
++        placeholder="Décrivez l'objectif du projet…"
++        [(ngModel)]="model.description" #description="ngModel"
++        class="field-input resize-y"
++        [class.is-invalid]="description.invalid && (description.touched || description.dirty)"
++        [class.is-valid]="description.valid && (description.touched || description.dirty)"></textarea>
++      @if (description.invalid && (description.touched || description.dirty)) {
++        @if (description.errors?.['required']) {
++          <p class="field-error">La description est obligatoire.</p>
++        } @else if (description.errors?.['minlength']) {
++          <p class="field-error">
++            Minimum {{ description.errors?.['minlength'].requiredLength }} caractères
++            ({{ description.errors?.['minlength'].actualLength }} saisis).
++          </p>
++        }
++      }
++    </div>
++
++    <div class="grid gap-5 sm:grid-cols-2">
++      <!-- Statut -->
++      <div>
++        <label for="pf-status" class="field-label">Statut <span class="text-red-500" aria-hidden="true">*</span></label>
++        <select
++          id="pf-status" name="status" required
++          [(ngModel)]="model.status" #status="ngModel"
++          class="field-input"
++          [class.is-invalid]="status.invalid && (status.touched || status.dirty)"
++          [class.is-valid]="status.valid && (status.touched || status.dirty)">
++          <option value="" disabled>Choisir un statut…</option>
++          @for (s of statuses; track s) {
++            <option [value]="s">{{ s }}</option>
++          }
++        </select>
++        @if (status.invalid && (status.touched || status.dirty)) {
++          <p class="field-error">Veuillez choisir un statut.</p>
++        }
++      </div>
++
++      <!-- Date de début -->
++      <div>
++        <label for="pf-start" class="field-label">Date de début <span class="text-red-500" aria-hidden="true">*</span></label>
++        <input
++          id="pf-start" name="startDate" type="date" required
++          [(ngModel)]="model.startDate" #startDate="ngModel"
++          class="field-input"
++          [class.is-invalid]="startDate.invalid && (startDate.touched || startDate.dirty)"
++          [class.is-valid]="startDate.valid && (startDate.touched || startDate.dirty)" />
++        @if (startDate.invalid && (startDate.touched || startDate.dirty)) {
++          <p class="field-error">La date de début est obligatoire.</p>
++        }
++      </div>
++    </div>
++  </fieldset>
++
++  <!-- ===== Informations financières ===== -->
++  <fieldset ngModelGroup="financial" #financial="ngModelGroup" class="space-y-5">
++    <legend class="mb-1 flex w-full items-center justify-between">
++      <span class="text-sm font-bold uppercase tracking-wide text-slate-500">
++        Informations financières
++      </span>
++      @if (financial.touched || financial.dirty) {
++        <span
++          class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
++          [class]="financial.valid
++            ? 'bg-emerald-100 text-emerald-700'
++            : 'bg-red-100 text-red-700'">
++          {{ financial.valid ? '✓ Complet' : 'À corriger' }}
++        </span>
++      }
++    </legend>
++
++    <div>
++      <label for="pf-budget" class="field-label">Budget (TND) <span class="text-red-500" aria-hidden="true">*</span></label>
++      <input
++        id="pf-budget" name="budget" type="number" step="0.01" required min="0.01"
++        placeholder="Ex. : 15000"
++        [(ngModel)]="model.budget" #budget="ngModel"
++        class="field-input"
++        [class.is-invalid]="budget.invalid && (budget.touched || budget.dirty)"
++        [class.is-valid]="budget.valid && (budget.touched || budget.dirty)" />
++      @if (budget.invalid && (budget.touched || budget.dirty)) {
++        @if (budget.errors?.['required']) {
++          <p class="field-error">Le budget est obligatoire.</p>
++        } @else if (budget.errors?.['min']) {
++          <p class="field-error">Le budget doit être supérieur à 0.</p>
++        }
++      }
++    </div>
++  </fieldset>
++
++  <p class="text-xs text-slate-500">
++    <span class="text-red-500">*</span> Champ obligatoire
++  </p>
++
++  <!-- ===== Actions ===== -->
++  <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
++    <button type="button" class="btn-secondary" (click)="cancelled.emit()" [disabled]="saving()">
++      Annuler
++    </button>
++    <button type="submit" class="btn-primary" [disabled]="projectForm.invalid || saving()">
++      @if (saving()) {
++        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
++        Enregistrement…
++      } @else {
++        {{ isEdit() ? 'Modifier le projet' : 'Ajouter le projet' }}
++      }
++    </button>
++  </div>
++</form>
+diff --git a/src/app/features/projects/components/project-form/project-form.spec.ts b/src/app/features/projects/components/project-form/project-form.spec.ts
+new file mode 100644
+index 0000000..eef54eb
+--- /dev/null
++++ b/src/app/features/projects/components/project-form/project-form.spec.ts
+@@ -0,0 +1,18 @@
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { ProjectForm } from './project-form';
++
++describe('ProjectForm', () => {
++  let fixture: ComponentFixture<ProjectForm>;
++
++  beforeEach(async () => {
++    await TestBed.configureTestingModule({ imports: [ProjectForm] }).compileComponents();
++    fixture = TestBed.createComponent(ProjectForm);
++    await fixture.whenStable();
++  });
++
++  it('disables the submit button while the form is invalid', () => {
++    const submit = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type=submit]')!;
++    expect(submit.disabled).toBe(true);
++    expect(submit.textContent).toContain('Ajouter le projet');
++  });
++});
+diff --git a/src/app/features/projects/components/project-form/project-form.ts b/src/app/features/projects/components/project-form/project-form.ts
+new file mode 100644
+index 0000000..5efd98d
+--- /dev/null
++++ b/src/app/features/projects/components/project-form/project-form.ts
+@@ -0,0 +1,84 @@
++import { Component, computed, effect, input, output, viewChild } from '@angular/core';
++import { FormsModule, NgForm } from '@angular/forms';
++import { Project, ProjectStatus } from '../../models/project.model';
++
++/** Données validées émises vers le parent. */
++export type ProjectFormValue = Omit<Project, 'id' | 'tasks'>;
++
++/** Objet édité par le formulaire (valeurs vides possibles avant validation). */
++interface ProjectDraft {
++  name: string;
++  description: string;
++  status: ProjectStatus | '';
++  startDate: string;
++  budget: number | null;
++}
++
++const emptyDraft = (): ProjectDraft => ({
++  name: '',
++  description: '',
++  status: '',
++  startDate: '',
++  budget: null,
++});
++
++@Component({
++  selector: 'app-project-form',
++  imports: [FormsModule],
++  templateUrl: './project-form.html',
++})
++export class ProjectForm {
++  readonly statuses: ProjectStatus[] = ['En attente', 'En cours', 'Terminé'];
++
++  /** Projet à modifier ; `null` = mode création (formulaire vide). */
++  project = input<Project | null>(null);
++  /** Requête HTTP en cours : désactive le bouton et affiche un indicateur. */
++  saving = input(false);
++
++  saved = output<ProjectFormValue>();
++  cancelled = output<void>();
++
++  protected readonly isEdit = computed(() => this.project() !== null);
++  private readonly ngForm = viewChild.required<NgForm>('projectForm');
++
++  /** Copie locale : l'objet reçu en entrée n'est jamais modifié directement. */
++  protected model: ProjectDraft = emptyDraft();
++
++  constructor() {
++    effect(() => {
++      const p = this.project();
++      this.model = p
++        ? {
++            name: p.name,
++            description: p.description,
++            status: p.status,
++            startDate: p.startDate,
++            budget: p.budget,
++          }
++        : emptyDraft();
++    });
++  }
++
++  protected onSubmit(form: NgForm): void {
++    if (form.invalid) {
++      form.control.markAllAsTouched();
++      return;
++    }
++    const m = this.model;
++    const value: ProjectFormValue = {
++      name: m.name.trim(),
++      description: m.description.trim(),
++      status: m.status as ProjectStatus,
++      startDate: m.startDate,
++      budget: Number(m.budget),
++    };
++    console.log('Projet soumis :', value);
++    this.saved.emit(value);
++  }
++
++  /** Réinitialise le formulaire (appelé par le parent après un enregistrement réussi). */
++  reset(): void {
++    this.ngForm().resetForm();
++    this.model = emptyDraft();
++  }
++}
+diff --git a/src/app/features/projects/components/project-list/project-list.html b/src/app/features/projects/components/project-list/project-list.html
+index c895a4e..a224042 100644
+--- a/src/app/features/projects/components/project-list/project-list.html
++++ b/src/app/features/projects/components/project-list/project-list.html
+@@ -1,18 +1,118 @@
+ <div class="max-w-7xl mx-auto p-6 space-y-6">
+-  <input
+-    type="text"
+-    placeholder="Rechercher un projet..."
+-    [(ngModel)]="searchTerm"
+-    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+-
+-  <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
+-    @for (project of filteredProjects(); track project.id) {
+-            <app-project-card
+-        [project]="project"
+-        (projectSelected)="onProjectSelected($event)"
+-        (taskStatusChange)="onTaskStatusChange($event)" />
+-    } @empty {
+-      <p class="text-gray-500">Aucun projet trouvé.</p>
+-    }
++
++  <!-- Barre d'outils -->
++  <div class="flex flex-col gap-3 lg:flex-row">
++    <input
++      type="text"
++      placeholder="Rechercher un projet..."
++      aria-label="Rechercher un projet"
++      [ngModel]="searchTerm()"
++      (ngModelChange)="setSearch($event)"
++      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
++
++    <select
++      aria-label="Filtrer par statut"
++      [ngModel]="statusFilter()"
++      (ngModelChange)="setStatus($event)"
++      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:w-52">
++      <option value="all">Tous les statuts</option>
++      @for (s of statuses; track s) {
++        <option [value]="s">{{ s }}</option>
++      }
++    </select>
++
++    <button
++      type="button"
++      (click)="toggleFavorites()"
++      [attr.aria-pressed]="favoritesOnly()"
++      class="border rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
++      [class]="favoritesOnly()
++        ? 'border-yellow-400 bg-yellow-50 text-yellow-800'
++        : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'">
++      {{ favoritesOnly() ? '★' : '☆' }} Favoris
++    </button>
++
++    <button
++      type="button"
++      (click)="openCreate()"
++      class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg whitespace-nowrap transition-colors">
++      + Nouveau projet
++    </button>
+   </div>
+-</div>
+\ No newline at end of file
++
++  <!-- Erreur de chargement -->
++  @if (error(); as message) {
++    <div role="alert"
++      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
++      <span>⚠ {{ message }}</span>
++      <button type="button" (click)="retry()"
++        class="rounded-lg border border-red-300 bg-white px-3 py-1 font-medium hover:bg-red-100">
++        Réessayer
++      </button>
++    </div>
++  }
++
++  @if (loading() && projects().length === 0) {
++    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Chargement des projets">
++      @for (i of [1, 2, 3]; track i) {
++        <div class="h-[32rem] animate-pulse rounded-xl bg-gray-200"></div>
++      }
++    </div>
++  } @else {
++    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
++      @for (project of pagedProjects(); track project.id) {
++        <app-project-card
++          [project]="project"
++          (projectSelected)="onProjectSelected($event)"
++          (taskStatusChange)="onTaskStatusChange($event)"
++          (editRequested)="openEdit($event)"
++          (deleteRequested)="onDeleteRequested($event)" />
++      } @empty {
++        @if (!error()) {
++          <div class="md:col-span-2 lg:col-span-3">
++            <app-empty-state
++              icon="🔎"
++              title="Aucun projet trouvé"
++              message="Modifiez votre recherche ou vos filtres, ou créez un nouveau projet." />
++          </div>
++        }
++      }
++    </div>
++
++    <!-- Pagination -->
++    <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
++      <app-pagination
++        class="flex-1"
++        [page]="page()"
++        [pageSize]="pageSize()"
++        [total]="filteredProjects().length"
++        (pageChange)="goToPage($event)" />
++
++      @if (filteredProjects().length > 0) {
++        <label class="flex items-center gap-2 text-sm text-gray-600">
++          Par page
++          <select
++            [ngModel]="pageSize()"
++            (ngModelChange)="setPageSize($event)"
++            class="border border-gray-300 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
++            @for (size of pageSizes; track size) {
++              <option [ngValue]="size">{{ size }}</option>
++            }
++          </select>
++        </label>
++      }
++    </div>
++  }
++</div>
++
++@if (formState(); as state) {
++  <app-modal
++    [title]="state.project ? 'Modifier le projet' : 'Nouveau projet'"
++    (closed)="closeForm()">
++    <app-project-form
++      [project]="state.project"
++      [saving]="saving()"
++      (saved)="onProjectSaved($event)"
++      (cancelled)="closeForm()" />
++  </app-modal>
++}
+diff --git a/src/app/features/projects/components/project-list/project-list.spec.ts b/src/app/features/projects/components/project-list/project-list.spec.ts
+index e9b05bf..0d88420 100644
+--- a/src/app/features/projects/components/project-list/project-list.spec.ts
++++ b/src/app/features/projects/components/project-list/project-list.spec.ts
+@@ -1,21 +1,29 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { ProjectList } from './project-list';
+ 
+ describe('ProjectList', () => {
+-  let component: ProjectList;
+   let fixture: ComponentFixture<ProjectList>;
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
+       imports: [ProjectList],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
+     }).compileComponents();
+ 
+     fixture = TestBed.createComponent(ProjectList);
+-    component = fixture.componentInstance;
+     await fixture.whenStable();
+   });
+ 
+   it('should create', () => {
+-    expect(component).toBeTruthy();
++    expect(fixture.componentInstance).toBeTruthy();
++  });
++
++  it('opens the project form from the « Nouveau projet » button', async () => {
++    const el = fixture.nativeElement as HTMLElement;
++    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent?.includes('Nouveau projet'))!.click();
++    await fixture.whenStable();
++    expect(el.querySelector('app-project-form')).toBeTruthy();
+   });
+ });
+diff --git a/src/app/features/projects/components/project-list/project-list.ts b/src/app/features/projects/components/project-list/project-list.ts
+index ce6d7ce..3cb8a4c 100644
+--- a/src/app/features/projects/components/project-list/project-list.ts
++++ b/src/app/features/projects/components/project-list/project-list.ts
+@@ -1,54 +1,154 @@
+-import { Component, computed, inject, signal } from '@angular/core';
++import { Component, computed, inject, signal, viewChild } from '@angular/core';
+ import { FormsModule } from '@angular/forms';
+-import { Project } from '../../models/project.model';
++import { finalize } from 'rxjs';
++import { Project, ProjectStatus } from '../../models/project.model';
+ import { TaskStatusChange } from '../../models/task.model';
+ import { ProjectService } from '../../../../core/services/project.service';
++import { TaskService } from '../../../../core/services/task.service';
++import { FavoritesService } from '../../../../core/services/favorites.service';
++import { NotificationService } from '../../../../core/services/notification.service';
++import { httpErrorMessage } from '../../../../core/utils/http-error';
++import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
++import { Modal } from '../../../../shared/components/modal/modal';
++import { Pagination } from '../../../../shared/components/pagination/pagination';
+ import { ProjectCard } from '../project-card/project-card';
++import { ProjectForm, ProjectFormValue } from '../project-form/project-form';
+ 
+ @Component({
+   selector: 'app-project-list',
+-  imports: [FormsModule, ProjectCard],
++  imports: [FormsModule, ProjectCard, ProjectForm, Modal, Pagination, EmptyState],
+   templateUrl: './project-list.html',
+ })
+ export class ProjectList {
+-  private projectService = inject(ProjectService);
++  private readonly projectService = inject(ProjectService);
++  private readonly taskService = inject(TaskService);
++  private readonly notifications = inject(NotificationService);
++  private readonly favorites = inject(FavoritesService);
++
++  // État partagé : le Signal vit dans ProjectService
++  protected readonly projects = this.projectService.projects;
++  protected readonly loading = this.projectService.loading;
++  protected readonly error = this.projectService.error;
++
++  // ----- Recherche, filtres, pagination -----
++  readonly statuses: ProjectStatus[] = ['En attente', 'En cours', 'Terminé'];
++  readonly pageSizes = [3, 6, 9, 12];
+ 
+-  projects = signal<Project[]>([]);
+   searchTerm = signal('');
++  statusFilter = signal<ProjectStatus | 'all'>('all');
++  favoritesOnly = signal(false);
++  pageSize = signal(6);
++  private readonly requestedPage = signal(1);
+ 
+   filteredProjects = computed(() => {
+     const term = this.searchTerm().trim().toLowerCase();
+-    return this.projects().filter(p => p.name.toLowerCase().includes(term));
++    const status = this.statusFilter();
++    const onlyFavorites = this.favoritesOnly();
++    return this.projects().filter(
++      p =>
++        p.name.toLowerCase().includes(term) &&
++        (status === 'all' || p.status === status) &&
++        (!onlyFavorites || this.favorites.isFavorite(p.id)),
++    );
+   });
+ 
+-  constructor() {
+-  console.log(
+-    'ProjectList utilise ProjectService ID =',
+-    this.projectService.instanceId
+-  );
++  totalPages = computed(() => Math.max(1, Math.ceil(this.filteredProjects().length / this.pageSize())));
++  /** Page courante, toujours ramenée dans les bornes (ex. après une suppression). */
++  page = computed(() => Math.min(this.requestedPage(), this.totalPages()));
+ 
+-  this.projectService.getProjects().subscribe(projects => {
+-    this.projects.set(projects);
++  pagedProjects = computed(() => {
++    const start = (this.page() - 1) * this.pageSize();
++    return this.filteredProjects().slice(start, start + this.pageSize());
+   });
+-}
++
++  // ----- ProjectForm (création / modification) -----
++  /** null = fermé ; { project: null } = création ; { project } = modification. */
++  protected readonly formState = signal<{ project: Project | null } | null>(null);
++  protected readonly saving = signal(false);
++  private readonly projectForm = viewChild(ProjectForm);
++
++  constructor() {
++    console.log('ProjectList utilise ProjectService ID =', this.projectService.instanceId);
++    this.projectService.loadProjects();
++  }
++
++  protected setSearch(term: string): void {
++    this.searchTerm.set(term);
++    this.requestedPage.set(1);
++  }
++
++  protected setStatus(status: ProjectStatus | 'all'): void {
++    this.statusFilter.set(status);
++    this.requestedPage.set(1);
++  }
++
++  protected toggleFavorites(): void {
++    this.favoritesOnly.update(v => !v);
++    this.requestedPage.set(1);
++  }
++
++  protected setPageSize(size: number): void {
++    this.pageSize.set(Number(size));
++    this.requestedPage.set(1);
++  }
++
++  protected goToPage(page: number): void {
++    this.requestedPage.set(page);
++  }
++
++  protected retry(): void {
++    this.projectService.loadProjects(true);
++  }
++
++  protected openCreate(): void {
++    this.formState.set({ project: null });
++  }
++
++  protected openEdit(project: Project): void {
++    this.formState.set({ project });
++  }
++
++  protected closeForm(): void {
++    if (this.saving()) return;
++    this.formState.set(null);
++  }
+ 
+   onProjectSelected(project: Project): void {
+     console.log(project);
+   }
+ 
+-  // NEW: immutable update
+-  onTaskStatusChange({ projectId, taskId, status }: TaskStatusChange): void {
+-    this.projects.update(projects =>
+-      projects.map(project =>
+-        project.id !== projectId
+-          ? project
+-          : {
+-              ...project,
+-              tasks: project.tasks.map(task =>
+-                task.id !== taskId ? task : { ...task, status }
+-              ),
+-            }
+-      )
+-    );
++  /** Reçoit les données validées de ProjectForm (output) et appelle l'API. */
++  protected onProjectSaved(value: ProjectFormValue): void {
++    const editing = this.formState()?.project ?? null;
++    const request$ = editing
++      ? this.projectService.updateProject(editing.id, value)
++      : this.projectService.addProject(value);
++
++    this.saving.set(true);
++    request$.pipe(finalize(() => this.saving.set(false))).subscribe({
++      next: project => {
++        this.projectForm()?.reset();
++        this.formState.set(null);
++        this.notifications.success(
++          editing ? `Projet « ${project.name} » modifié.` : `Projet « ${project.name} » ajouté.`,
++        );
++      },
++      error: err => this.notifications.error(httpErrorMessage(err)),
++    });
++  }
++
++  protected onDeleteRequested(project: Project): void {
++    if (!confirm(`Supprimer le projet « ${project.name} » et ses tâches ?`)) return;
++    this.projectService.deleteProject(project.id).subscribe({
++      next: () => this.notifications.success(`Projet « ${project.name} » supprimé.`),
++      error: err => this.notifications.error(httpErrorMessage(err)),
++    });
++  }
++
++  /** Persiste le changement de statut ; le Signal est mis à jour de façon immuable par le service. */
++  onTaskStatusChange({ taskId, status }: TaskStatusChange): void {
++    this.taskService.updateTask(taskId, { status }).subscribe({
++      error: err => this.notifications.error(httpErrorMessage(err)),
++    });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/features/projects/components/task-form/task-form.html b/src/app/features/projects/components/task-form/task-form.html
+new file mode 100644
+index 0000000..3be47ea
+--- /dev/null
++++ b/src/app/features/projects/components/task-form/task-form.html
+@@ -0,0 +1,128 @@
++<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-5">
++
++  <!-- Titre -->
++  <div>
++    <label for="tf-title" class="field-label">Titre <span class="text-red-500" aria-hidden="true">*</span></label>
++    <input
++      id="tf-title" type="text" formControlName="title"
++      placeholder="Ex. : Développer la page d'accueil"
++      class="field-input"
++      [class.is-invalid]="showError('title')"
++      [class.is-valid]="showValid('title')" />
++    @if (showError('title')) {
++      @let errors = control('title').errors;
++      @if (errors?.['required']) {
++        <p class="field-error">Le titre est obligatoire.</p>
++      } @else if (errors?.['blank']) {
++        <p class="field-error">Le titre ne peut pas contenir uniquement des espaces.</p>
++      } @else if (errors?.['minlength']) {
++        <p class="field-error">
++          Minimum {{ errors?.['minlength'].requiredLength }} caractères
++          ({{ errors?.['minlength'].actualLength }} saisis).
++        </p>
++      }
++    }
++  </div>
++
++  <!-- Description -->
++  <div>
++    <label for="tf-description" class="field-label">Description</label>
++    <textarea
++      id="tf-description" rows="3" formControlName="description"
++      placeholder="Détails de la tâche (facultatif)…"
++      class="field-input resize-y"
++      [class.is-invalid]="showError('description')"></textarea>
++    <div class="flex items-start justify-between gap-3">
++      @if (showError('description')) {
++        <p class="field-error">La description ne doit pas dépasser 200 caractères.</p>
++      } @else {
++        <span></span>
++      }
++      <p class="field-hint" [class.text-red-600]="form.controls.description.value.length > 200">
++        {{ form.controls.description.value.length }} / 200
++      </p>
++    </div>
++  </div>
++
++  <div class="grid gap-5 sm:grid-cols-2">
++    <!-- Priorité -->
++    <div>
++      <label for="tf-priority" class="field-label">Priorité <span class="text-red-500" aria-hidden="true">*</span></label>
++      <select id="tf-priority" formControlName="priority" class="field-input"
++        [class.is-invalid]="showError('priority')">
++        @for (p of priorities; track p) {
++          <option [value]="p">{{ p }}</option>
++        }
++      </select>
++      @if (showError('priority')) {
++        <p class="field-error">La priorité est obligatoire.</p>
++      }
++    </div>
++
++    <!-- Statut -->
++    <div>
++      <label for="tf-status" class="field-label">Statut <span class="text-red-500" aria-hidden="true">*</span></label>
++      <select id="tf-status" formControlName="status" class="field-input"
++        [class.is-invalid]="showError('status') || groupError">
++        @for (s of statuses; track s) {
++          <option [value]="s">{{ s }}</option>
++        }
++      </select>
++      @if (showError('status')) {
++        <p class="field-error">Le statut est obligatoire.</p>
++      }
++    </div>
++
++    <!-- Date d'échéance -->
++    <div>
++      <label for="tf-due" class="field-label">Date d'échéance <span class="text-red-500" aria-hidden="true">*</span></label>
++      <input id="tf-due" type="date" formControlName="dueDate" class="field-input"
++        [class.is-invalid]="showError('dueDate') || groupError"
++        [class.is-valid]="showValid('dueDate')" />
++      @if (showError('dueDate')) {
++        @if (control('dueDate').errors?.['required']) {
++          <p class="field-error">La date d'échéance est obligatoire.</p>
++        } @else if (control('dueDate').errors?.['pastDate']) {
++          <p class="field-error">La date d'échéance ne peut pas être dans le passé.</p>
++        }
++      }
++    </div>
++
++    <!-- Utilisateur assigné -->
++    <div>
++      <label for="tf-assignee" class="field-label">Utilisateur assigné</label>
++      <select id="tf-assignee" formControlName="assigneeId" class="field-input">
++        <option [ngValue]="null">Non assigné</option>
++        @for (u of users(); track u.id) {
++          <option [ngValue]="u.id">{{ u.name }}@if (!u.active) { (inactif) }</option>
++        }
++      </select>
++    </div>
++  </div>
++
++  <!-- Erreur de groupe -->
++  @if (groupError) {
++    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
++      Une tâche « Terminé » doit avoir une date d'échéance renseignée.
++    </p>
++  }
++
++  <p class="text-xs text-slate-500">
++    <span class="text-red-500">*</span> Champ obligatoire
++  </p>
++
++  <!-- Actions -->
++  <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
++    <button type="button" class="btn-secondary" (click)="cancelled.emit()" [disabled]="saving()">
++      Annuler
++    </button>
++    <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
++      @if (saving()) {
++        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
++        Enregistrement…
++      } @else {
++        {{ isEdit() ? 'Modifier la tâche' : 'Ajouter la tâche' }}
++      }
++    </button>
++  </div>
++</form>
+diff --git a/src/app/features/projects/components/task-form/task-form.spec.ts b/src/app/features/projects/components/task-form/task-form.spec.ts
+new file mode 100644
+index 0000000..a2e9faf
+--- /dev/null
++++ b/src/app/features/projects/components/task-form/task-form.spec.ts
+@@ -0,0 +1,32 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { TaskForm } from './task-form';
++
++describe('TaskForm', () => {
++  let fixture: ComponentFixture<TaskForm>;
++  let component: TaskForm;
++
++  beforeEach(async () => {
++    await TestBed.configureTestingModule({
++      imports: [TaskForm],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
++    }).compileComponents();
++    fixture = TestBed.createComponent(TaskForm);
++    component = fixture.componentInstance;
++    await fixture.whenStable();
++  });
++
++  it('is invalid when empty and valid with a title and a due date', () => {
++    const form = (component as any).form;
++    expect(form.invalid).toBe(true);
++    form.patchValue({ title: 'Développer', dueDate: '2999-01-01' });
++    expect(form.valid).toBe(true);
++  });
++
++  it('rejects a title made only of spaces', () => {
++    const form = (component as any).form;
++    form.controls.title.setValue('     ');
++    expect(form.controls.title.errors?.['blank']).toBe(true);
++  });
++});
+diff --git a/src/app/features/projects/components/task-form/task-form.ts b/src/app/features/projects/components/task-form/task-form.ts
+new file mode 100644
+index 0000000..d22a4ee
+--- /dev/null
++++ b/src/app/features/projects/components/task-form/task-form.ts
+@@ -0,0 +1,125 @@
++import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
++import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
++import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
++import { UserService } from '../../../../core/services/user.service';
++import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
++import {
++  doneRequiresDueDate,
++  dueDateNotPast,
++  notBlank,
++} from '../../../../shared/validators/task.validators';
++
++/** Données validées émises vers le parent (sans id : il est généré par le service). */
++export type TaskFormValue = Omit<Task, 'id'>;
++
++type FieldName = 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'assigneeId';
++
++@Component({
++  selector: 'app-task-form',
++  imports: [ReactiveFormsModule],
++  templateUrl: './task-form.html',
++})
++export class TaskForm {
++  private readonly fb = inject(FormBuilder);
++  private readonly userService = inject(UserService);
++
++  readonly priorities: TaskPriority[] = ['Haute', 'Moyenne', 'Basse'];
++  readonly statuses: TaskStatus[] = ['En attente', 'En cours', 'Terminé'];
++  readonly users = this.userService.users;
++
++  /** Tâche à modifier ; `null` = création. */
++  task = input<Task | null>(null);
++  saving = input(false);
++
++  saved = output<TaskFormValue>();
++  cancelled = output<void>();
++
++  protected readonly isEdit = computed(() => this.task() !== null);
++
++  /** Échéance d'origine en mode édition : une date déjà dépassée reste acceptée tant qu'elle n'est pas modifiée. */
++  private originalDueDate: string | null = null;
++
++  protected readonly form = this.fb.nonNullable.group(
++    {
++      title: ['', [Validators.required, Validators.minLength(3), notBlank()]],
++      description: ['', [Validators.maxLength(200)]],
++      priority: ['Moyenne' as TaskPriority, [Validators.required]],
++      status: ['En attente' as TaskStatus, [Validators.required]],
++      dueDate: ['', [Validators.required, dueDateNotPast(() => this.originalDueDate)]],
++      assigneeId: [null as number | null],
++    },
++    { validators: [doneRequiresDueDate()] },
++  );
++
++  constructor() {
++    this.userService.loadUsers();
++
++    // Préremplissage en mode édition (patchValue) ou remise à zéro en création.
++    effect(() => {
++      const task = this.task();
++      untracked(() => {
++        this.originalDueDate = task?.dueDate ?? null;
++        if (task) {
++          this.form.patchValue({
++            title: task.title,
++            description: task.description ?? '',
++            priority: task.priority,
++            status: task.status,
++            dueDate: task.dueDate ?? '',
++            assigneeId: task.assigneeId ?? null,
++          });
++        } else {
++          this.form.reset();
++        }
++      });
++    });
++
++    // Le validateur de date dépend du statut : on le réévalue à chaque changement.
++    this.form.controls.status.valueChanges
++      .pipe(takeUntilDestroyed())
++      .subscribe(() => this.form.controls.dueDate.updateValueAndValidity());
++  }
++
++  protected control(name: FieldName) {
++    return this.form.controls[name];
++  }
++
++  /** Erreur visible : champ invalide ET touché. */
++  protected showError(name: FieldName): boolean {
++    const c = this.control(name);
++    return c.invalid && c.touched;
++  }
++
++  /** Indication « valide » : seulement si l'utilisateur a saisi quelque chose. */
++  protected showValid(name: FieldName): boolean {
++    const c = this.control(name);
++    return c.valid && c.touched && c.value !== '' && c.value !== null;
++  }
++
++  protected get groupError(): boolean {
++    return !!this.form.errors?.['doneNeedsDueDate'] && this.form.controls.status.touched;
++  }
++
++  protected onSubmit(): void {
++    if (this.form.invalid) {
++      this.form.markAllAsTouched();
++      return;
++    }
++    const raw = this.form.getRawValue();
++    const value: TaskFormValue = {
++      title: raw.title.trim(),
++      description: raw.description.trim() || undefined,
++      priority: raw.priority,
++      status: raw.status,
++      dueDate: raw.dueDate || undefined,
++      assigneeId: raw.assigneeId ?? undefined,
++    };
++    console.log('Tâche soumise :', value);
++    this.saved.emit(value);
++  }
++
++  /** Réinitialise le formulaire (appelé par le parent après un enregistrement réussi). */
++  reset(): void {
++    this.form.reset();
++  }
++}
+diff --git a/src/app/features/projects/components/task-item/task-item.html b/src/app/features/projects/components/task-item/task-item.html
+index ff2b7fe..8bde5d8 100644
+--- a/src/app/features/projects/components/task-item/task-item.html
++++ b/src/app/features/projects/components/task-item/task-item.html
+@@ -70,12 +70,20 @@
+     }
+   </p>
+ 
+-  <!-- Status change button -->
+-  <button
+-    type="button"
+-    (click)="changeStatus()"
+-    class="mt-3 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg">
+-    Changer le statut
+-  </button>
++  <!-- Actions -->
++  <div class="mt-3 flex gap-2">
++    <button
++      type="button"
++      (click)="changeStatus()"
++      class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg">
++      Changer le statut
++    </button>
++    <button
++      type="button"
++      (click)="editRequested.emit()"
++      class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
++      Modifier
++    </button>
++  </div>
+ 
+ </article>
+diff --git a/src/app/features/projects/components/task-item/task-item.spec.ts b/src/app/features/projects/components/task-item/task-item.spec.ts
+index 9e43773..0d85098 100644
+--- a/src/app/features/projects/components/task-item/task-item.spec.ts
++++ b/src/app/features/projects/components/task-item/task-item.spec.ts
+@@ -2,20 +2,25 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { TaskItem } from './task-item';
+ 
+ describe('TaskItem', () => {
+-  let component: TaskItem;
+   let fixture: ComponentFixture<TaskItem>;
+ 
+   beforeEach(async () => {
+-    await TestBed.configureTestingModule({
+-      imports: [TaskItem],
+-    }).compileComponents();
+-
++    await TestBed.configureTestingModule({ imports: [TaskItem] }).compileComponents();
+     fixture = TestBed.createComponent(TaskItem);
+-    component = fixture.componentInstance;
++    fixture.componentRef.setInput('task', {
++      id: 1, title: 'Tâche', priority: 'Haute', status: 'En attente',
++    });
+     await fixture.whenStable();
+   });
+ 
+   it('should create', () => {
+-    expect(component).toBeTruthy();
++    expect(fixture.componentInstance).toBeTruthy();
++  });
++
++  it('emits the next status', () => {
++    let emitted: string | undefined;
++    fixture.componentInstance.taskStatusChange.subscribe(s => (emitted = s));
++    fixture.componentInstance.changeStatus();
++    expect(emitted).toBe('En cours');
+   });
+ });
+diff --git a/src/app/features/projects/components/task-item/task-item.ts b/src/app/features/projects/components/task-item/task-item.ts
+index b6c5b71..e5673e2 100644
+--- a/src/app/features/projects/components/task-item/task-item.ts
++++ b/src/app/features/projects/components/task-item/task-item.ts
+@@ -23,6 +23,8 @@ export class TaskItem {
+ 
+   // NEW: event sent to the parent (TaskList)
+   taskStatusChange = output<TaskStatus>();
++  // Demande de modification : le parent affiche TaskForm
++  editRequested = output<void>();
+ 
+   // NEW: status cycle
+   private readonly nextStatus: Record<TaskStatus, TaskStatus> = {
+diff --git a/src/app/features/projects/components/task-list/task-list.html b/src/app/features/projects/components/task-list/task-list.html
+index 792d8d8..53f590f 100644
+--- a/src/app/features/projects/components/task-list/task-list.html
++++ b/src/app/features/projects/components/task-list/task-list.html
+@@ -16,6 +16,7 @@
+   [showAssignee]="showAssignee()"
+   [assigneeName]="getAssigneeName(task.assigneeId)"
+   (taskStatusChange)="onStatusChange(task.id, $event)"
++  (editRequested)="taskEdit.emit(task)"
+ />
+       </li>
+ 
+diff --git a/src/app/features/projects/components/task-list/task-list.spec.ts b/src/app/features/projects/components/task-list/task-list.spec.ts
+index 3347bf5..5478689 100644
+--- a/src/app/features/projects/components/task-list/task-list.spec.ts
++++ b/src/app/features/projects/components/task-list/task-list.spec.ts
+@@ -1,21 +1,27 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { TaskList } from './task-list';
+ 
+ describe('TaskList', () => {
+-  let component: TaskList;
+   let fixture: ComponentFixture<TaskList>;
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
+       imports: [TaskList],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
+     }).compileComponents();
+ 
+     fixture = TestBed.createComponent(TaskList);
+-    component = fixture.componentInstance;
++    fixture.componentRef.setInput('tasks', []);
+     await fixture.whenStable();
+   });
+ 
+   it('should create', () => {
+-    expect(component).toBeTruthy();
++    expect(fixture.componentInstance).toBeTruthy();
++  });
++
++  it('shows an empty message without tasks', () => {
++    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aucune tâche');
+   });
+ });
+diff --git a/src/app/features/projects/components/task-list/task-list.ts b/src/app/features/projects/components/task-list/task-list.ts
+index e5c98ee..7231efa 100644
+--- a/src/app/features/projects/components/task-list/task-list.ts
++++ b/src/app/features/projects/components/task-list/task-list.ts
+@@ -1,8 +1,7 @@
+-import { Component, input, inject, signal, output } from '@angular/core';
++import { Component, input, inject, output } from '@angular/core';
+ import { Task, TaskStatus } from '../../models/task.model';
+ import { TaskItem } from '../task-item/task-item';
+ import { UserService } from '../../../../core/services/user.service';
+-import { User } from '../../../users/models/user.model';
+ 
+ @Component({
+   selector: 'app-task-list',
+@@ -16,15 +15,15 @@ export class TaskList {
+   tasks = input.required<Task[]>();
+   showAssignee = input<boolean>(false);
+ 
+-  // NEW: event sent to the parent (ProjectCard)
++  // Event sent to the parent (ProjectCard)
+   taskStatusChange = output<{ taskId: number; status: TaskStatus }>();
++  taskEdit = output<Task>();
+ 
+-  users = signal<User[]>([]);
++  // Liste partagée : une seule requête HTTP pour tous les TaskList
++  users = this.userService.users;
+ 
+   constructor() {
+-    this.userService.getUsers().subscribe(users => {
+-      this.users.set(users);
+-    });
++    this.userService.loadUsers();
+   }
+ 
+   getAssigneeName(assigneeId?: number): string | null {
+@@ -32,8 +31,7 @@ export class TaskList {
+     return this.users().find(user => user.id === assigneeId)?.name ?? null;
+   }
+ 
+-  // NEW: called when a TaskItem emits
+   onStatusChange(taskId: number, status: TaskStatus): void {
+     this.taskStatusChange.emit({ taskId, status });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/features/projects/data/projects.data.ts b/src/app/features/projects/data/projects.data.ts
+deleted file mode 100644
+index bbde5e6..0000000
+--- a/src/app/features/projects/data/projects.data.ts
++++ /dev/null
+@@ -1,63 +0,0 @@
+-import { Project } from '../models/project.model';
+-
+-export const PROJECTS: Project[] = [
+-  {
+-    id: 1, name: 'Refonte du site web', description: 'Nouvelle identité visuelle et nouvelle navigation.',
+-    status: 'En cours',
+-    tasks: [
+-  { id: 1, title: 'Maquettes de l’accueil', priority: 'Haute', status: 'Terminé', assigneeId: 1,
+-    dueDate: '2026-09-10',
+-    description: 'Créer les maquettes haute fidélité de la page d’accueil pour validation par le client avant l’intégration.' },
+-  { id: 2, title: 'Intégration du header', priority: 'Moyenne', status: 'Terminé', assigneeId: 1,
+-    dueDate: '2026-09-20' },
+-  { id: 3, title: 'Formulaire de contact', priority: 'Moyenne', status: 'En cours', assigneeId: 1,
+-    dueDate: '2026-10-02',
+-    description: 'Développer le formulaire de contact avec validation des champs et envoi de la demande vers l’équipe support.' },
+-  { id: 4, title: 'Optimisation des images', priority: 'Basse', status: 'En attente', assigneeId: 1,
+-    dueDate: '2026-10-30' },
+-  { id: 5, title: 'Tests responsive', priority: 'Haute', status: 'En attente', assigneeId: 3,
+-    dueDate: '2026-11-15',
+-    description: 'Tester l’affichage sur mobile et tablette.' },
+-],
+-    startDate: '2026-10-05',
+-    budget: 15000
+-  },
+-  {
+-    id: 2, name: 'Application mobile', description: 'Version mobile de TaskFlow.',
+-    status: 'En attente',
+-    tasks: [
+-  { id: 6, title: 'Choix de la stack', priority: 'Haute', status: 'Terminé', assigneeId: 1,
+-    dueDate: '2026-09-15' },
+-  { id: 7, title: 'Authentification', priority: 'Haute', status: 'En cours', assigneeId: 2,
+-    dueDate: '2026-10-25',
+-    description: 'Mettre en place l’authentification des utilisateurs sur l’application mobile avec gestion de la session.' },
+-  { id: 8, title: 'Écran de profil', priority: 'Moyenne', status: 'En attente', assigneeId: 1,
+-    dueDate: '2026-10-01' },
+-  { id: 9, title: 'Notifications push', priority: 'Basse', status: 'En attente' }, // no dueDate, unassigned
+-],
+-    startDate: '2026-09-09',
+-    budget: 20000
+-  },
+-  {
+-    id: 3, name: 'Migration base de données', description: 'Passage vers un nouveau serveur.',
+-    status: 'En cours',
+-    tasks: [
+-  { id: 10, title: 'Audit du schéma', priority: 'Haute', status: 'Terminé', assigneeId: 2,
+-    dueDate: '2026-09-05' },
+-  { id: 11, title: 'Script de migration', priority: 'Haute', status: 'Terminé', assigneeId: 2,
+-    dueDate: '2026-09-25' },
+-  { id: 12, title: 'Validation des données', priority: 'Moyenne', status: 'En cours', assigneeId: 3,
+-    dueDate: '2026-10-20',
+-    description: 'Vérifier la cohérence des données migrées en comparant les volumes et les contenus avec l’ancien serveur.' },
+-],
+-    startDate: '2026-07-01',
+-    budget: 40000
+-  },
+-  {
+-    id: 4, name: 'Documentation technique', description: 'Guide développeur.',
+-    status: 'En attente',
+-    tasks: [],
+-    startDate: '2026-09-04',
+-    budget: 3000
+-  },
+-];
+\ No newline at end of file
+diff --git a/src/app/features/users/components/user-card/user-card.html b/src/app/features/users/components/user-card/user-card.html
+index 6e62eec..3df24d6 100644
+--- a/src/app/features/users/components/user-card/user-card.html
++++ b/src/app/features/users/components/user-card/user-card.html
+@@ -1,17 +1,26 @@
+-<div class="bg-white shadow-md rounded-xl p-6 flex items-center gap-4">
+-  <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold"
++<div class="bg-white shadow-md rounded-xl p-6 flex items-center gap-4 h-full">
++  <div class="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white font-bold"
+        [ngStyle]="{ 'background-color': roleColors[user().role] }">
+     {{ user().name | initials }}
+   </div>
+ 
+-  <div class="flex-1">
+-    <p class="font-semibold text-gray-900">{{ user().name | titlecase }}</p>
+-    <p class="text-sm text-gray-500">{{ user().email | lowercase }}</p>
++  <div class="flex-1 min-w-0">
++    <p class="font-semibold text-gray-900 truncate">{{ user().name | titlecase }}</p>
++    <p class="text-sm text-gray-500 truncate">{{ user().email | lowercase }}</p>
+     <p class="text-xs text-gray-400">{{ user().role }}</p>
++
++    <div class="mt-2">
++      <p class="text-xs text-gray-500">
++        {{ doneCount() }} / {{ taskCount() }} tâche{{ taskCount() > 1 ? 's' : '' }} terminée{{ doneCount() > 1 ? 's' : '' }}
++      </p>
++      <div class="mt-1 w-full bg-gray-200 rounded-full h-1.5">
++        <div class="h-1.5 rounded-full bg-indigo-500" [style.width.%]="progress()"></div>
++      </div>
++    </div>
+   </div>
+ 
+-  <span class="text-xs font-semibold px-2 py-1 rounded-full"
++  <span class="text-xs font-semibold px-2 py-1 rounded-full shrink-0"
+         [ngClass]="user().active ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600'">
+     {{ user().active ? 'Actif' : 'Inactif' }}
+   </span>
+-</div>
+\ No newline at end of file
++</div>
+diff --git a/src/app/features/users/components/user-card/user-card.spec.ts b/src/app/features/users/components/user-card/user-card.spec.ts
+index 247a103..120e502 100644
+--- a/src/app/features/users/components/user-card/user-card.spec.ts
++++ b/src/app/features/users/components/user-card/user-card.spec.ts
+@@ -2,20 +2,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { UserCard } from './user-card';
+ 
+ describe('UserCard', () => {
+-  let component: UserCard;
+   let fixture: ComponentFixture<UserCard>;
+ 
+   beforeEach(async () => {
+-    await TestBed.configureTestingModule({
+-      imports: [UserCard],
+-    }).compileComponents();
+-
++    await TestBed.configureTestingModule({ imports: [UserCard] }).compileComponents();
+     fixture = TestBed.createComponent(UserCard);
+-    component = fixture.componentInstance;
++    fixture.componentRef.setInput('user', {
++      id: 1, name: 'amira ben salah', email: 'AMIRA@taskflow.tn', role: 'Développeur', active: true,
++    });
+     await fixture.whenStable();
+   });
+ 
+-  it('should create', () => {
+-    expect(component).toBeTruthy();
++  it('should create and render the initials', () => {
++    expect((fixture.nativeElement as HTMLElement).textContent).toContain('AB');
+   });
+ });
+diff --git a/src/app/features/users/components/user-card/user-card.ts b/src/app/features/users/components/user-card/user-card.ts
+index 8938a96..21e3783 100644
+--- a/src/app/features/users/components/user-card/user-card.ts
++++ b/src/app/features/users/components/user-card/user-card.ts
+@@ -1,4 +1,4 @@
+-import { Component, input } from '@angular/core';
++import { Component, computed, input } from '@angular/core';
+ import { LowerCasePipe, NgClass, NgStyle, TitleCasePipe } from '@angular/common';
+ import { User, UserRole } from '../../models/user.model';
+ import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
+@@ -8,9 +8,15 @@ import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
+   selector: 'app-user-card',
+   styleUrl: './user-card.css',
+   templateUrl: './user-card.html',
++  host: { class: 'block' },
+ })
+ export class UserCard {
+   user = input.required<User>();
++  /** Nombre de tâches assignées / terminées (fournis par UserList). */
++  taskCount = input(0);
++  doneCount = input(0);
++
++  progress = computed(() => (this.taskCount() === 0 ? 0 : (this.doneCount() / this.taskCount()) * 100));
+ 
+   roleColors: Record<UserRole, string> = {
+     'Développeur': '#4f46e5',
+@@ -18,4 +24,4 @@ export class UserCard {
+     'Chef de projet': '#d97706',
+     'Testeur': '#0d9488',
+   };
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/features/users/components/user-list/user-list.html b/src/app/features/users/components/user-list/user-list.html
+index 5d7b687..4f324ad 100644
+--- a/src/app/features/users/components/user-list/user-list.html
++++ b/src/app/features/users/components/user-list/user-list.html
+@@ -1,3 +1,78 @@
+-<div class="max-w-7xl mx-auto p-6 grid gap-4 md:grid-cols-2">
+-  @for (u of users(); track u.id) { <app-user-card [user]="u" /> }
+-</div>
+\ No newline at end of file
++<div class="max-w-7xl mx-auto p-6 space-y-6">
++
++  <!-- En-tête du panneau -->
++  <div class="flex flex-wrap items-end justify-between gap-3">
++    <div>
++      <h2 class="text-2xl font-bold text-gray-900">Équipe</h2>
++      <p class="text-sm text-gray-500">
++        {{ users().length }} membre{{ users().length > 1 ? 's' : '' }} · {{ activeCount() }} actif{{ activeCount() > 1 ? 's' : '' }}
++      </p>
++    </div>
++  </div>
++
++  <!-- Filtres -->
++  <div class="flex flex-col gap-3 sm:flex-row">
++    <input
++      type="text"
++      placeholder="Rechercher un membre..."
++      aria-label="Rechercher un membre"
++      [ngModel]="searchTerm()"
++      (ngModelChange)="searchTerm.set($event)"
++      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
++
++    <select
++      aria-label="Filtrer par rôle"
++      [ngModel]="roleFilter()"
++      (ngModelChange)="roleFilter.set($event)"
++      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-52">
++      <option value="all">Tous les rôles</option>
++      @for (r of roles; track r) {
++        <option [value]="r">{{ r }}</option>
++      }
++    </select>
++
++    <select
++      aria-label="Filtrer par activité"
++      [ngModel]="activeFilter()"
++      (ngModelChange)="activeFilter.set($event)"
++      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-44">
++      <option value="all">Tous</option>
++      <option value="active">Actifs</option>
++      <option value="inactive">Inactifs</option>
++    </select>
++  </div>
++
++  @if (error(); as message) {
++    <div role="alert"
++      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
++      <span>⚠ {{ message }}</span>
++      <button type="button" (click)="retry()"
++        class="rounded-lg border border-red-300 bg-white px-3 py-1 font-medium hover:bg-red-100">
++        Réessayer
++      </button>
++    </div>
++  }
++
++  <div class="grid gap-4 md:grid-cols-2 auto-rows-fr">
++    @for (u of filteredUsers(); track u.id) {
++      <app-user-card
++        [user]="u"
++        [taskCount]="workload().get(u.id)?.total ?? 0"
++        [doneCount]="workload().get(u.id)?.done ?? 0" />
++    } @empty {
++      @if (loading()) {
++        <div class="h-28 animate-pulse rounded-xl bg-gray-200"></div>
++      } @else if (!error()) {
++        <div class="md:col-span-2">
++          <app-empty-state icon="👥" title="Aucun membre trouvé" message="Modifiez vos filtres pour élargir la recherche.">
++            <button type="button" (click)="resetFilters()"
++              class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
++              Réinitialiser les filtres
++            </button>
++          </app-empty-state>
++        </div>
++      }
++    }
++  </div>
++
++</div>
+diff --git a/src/app/features/users/components/user-list/user-list.spec.ts b/src/app/features/users/components/user-list/user-list.spec.ts
+index c5d29f1..8c166ec 100644
+--- a/src/app/features/users/components/user-list/user-list.spec.ts
++++ b/src/app/features/users/components/user-list/user-list.spec.ts
+@@ -1,21 +1,22 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { UserList } from './user-list';
+ 
+ describe('UserList', () => {
+-  let component: UserList;
+   let fixture: ComponentFixture<UserList>;
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
+       imports: [UserList],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
+     }).compileComponents();
+ 
+     fixture = TestBed.createComponent(UserList);
+-    component = fixture.componentInstance;
+     await fixture.whenStable();
+   });
+ 
+   it('should create', () => {
+-    expect(component).toBeTruthy();
++    expect(fixture.componentInstance).toBeTruthy();
+   });
+ });
+diff --git a/src/app/features/users/components/user-list/user-list.ts b/src/app/features/users/components/user-list/user-list.ts
+index 647eb92..27150c7 100644
+--- a/src/app/features/users/components/user-list/user-list.ts
++++ b/src/app/features/users/components/user-list/user-list.ts
+@@ -1,29 +1,77 @@
+-import { Component, inject, signal } from '@angular/core';
++import { Component, computed, inject, signal } from '@angular/core';
++import { FormsModule } from '@angular/forms';
+ import { UserService } from '../../../../core/services/user.service';
+-import { User } from '../../models/user.model';
+-import { UserCard } from '../user-card/user-card';
+ import { ProjectService } from '../../../../core/services/project.service';
++import { UserCard } from '../user-card/user-card';
++import { UserRole } from '../../models/user.model';
++import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
++
++type ActiveFilter = 'all' | 'active' | 'inactive';
+ 
+ @Component({
+-  imports: [UserCard],
++  imports: [FormsModule, UserCard, EmptyState],
+   selector: 'app-user-list',
+   styleUrl: './user-list.css',
+   templateUrl: './user-list.html',
+ })
+-
+ export class UserList {
+-  users = signal<User[]>([]);
+-
+   private userService = inject(UserService);
+   private projectService = inject(ProjectService);
+ 
++  users = this.userService.users;
++  loading = this.userService.loading;
++  error = this.userService.error;
++
++  readonly roles: UserRole[] = ['Développeur', 'Designer', 'Chef de projet', 'Testeur'];
++
++  searchTerm = signal('');
++  roleFilter = signal<UserRole | 'all'>('all');
++  activeFilter = signal<ActiveFilter>('all');
++
++  filteredUsers = computed(() => {
++    const term = this.searchTerm().trim().toLowerCase();
++    const role = this.roleFilter();
++    const active = this.activeFilter();
++    return this.users().filter(
++      u =>
++        (u.name.toLowerCase().includes(term) || u.email.toLowerCase().includes(term)) &&
++        (role === 'all' || u.role === role) &&
++        (active === 'all' || (active === 'active') === u.active),
++    );
++  });
++
++  activeCount = computed(() => this.users().filter(u => u.active).length);
++
++  /** Charge de travail par utilisateur, dérivée de l'état partagé des projets. */
++  workload = computed(() => {
++    const map = new Map<number, { total: number; done: number }>();
++    for (const task of this.projectService.projects().flatMap(p => p.tasks)) {
++      if (task.assigneeId === undefined) continue;
++      const entry = map.get(task.assigneeId) ?? { total: 0, done: 0 };
++      entry.total++;
++      if (task.status === 'Terminé') entry.done++;
++      map.set(task.assigneeId, entry);
++    }
++    return map;
++  });
++
+   constructor() {
+     console.log(
+       'UserList utilise ProjectService ID =',
+       this.projectService.instanceId
+     );
+ 
+-    this.userService.getUsers().subscribe(u => this.users.set(u));
++    this.userService.loadUsers();
++    this.projectService.loadProjects();
+   }
+-}
+ 
++  retry(): void {
++    this.userService.loadUsers(true);
++  }
++
++  resetFilters(): void {
++    this.searchTerm.set('');
++    this.roleFilter.set('all');
++    this.activeFilter.set('all');
++  }
++}
+diff --git a/src/app/features/users/data/users.data.ts b/src/app/features/users/data/users.data.ts
+deleted file mode 100644
+index 9029d36..0000000
+--- a/src/app/features/users/data/users.data.ts
++++ /dev/null
+@@ -1,8 +0,0 @@
+-import { User } from '../models/user.model';
+-
+-export const USERS: User[] = [
+-  { id: 1, name: 'Amira Ben Salah', email: 'amira@taskflow.tn', role: 'Développeur', active: true },
+-  { id: 2, name: 'Youssef Trabelsi', email: 'youssef@taskflow.tn', role: 'Chef de projet', active: true },
+-  { id: 3, name: 'Sarra Mejri', email: 'sarra@taskflow.tn', role: 'Testeur', active: false },
+-  { id: 4, name: 'Karim Jlassi', email: 'karim@taskflow.tn', role: 'Designer', active: true },
+-];
+\ No newline at end of file
+diff --git a/src/app/shared/components/app-header/app-header.html b/src/app/shared/components/app-header/app-header.html
+new file mode 100644
+index 0000000..226a112
+--- /dev/null
++++ b/src/app/shared/components/app-header/app-header.html
+@@ -0,0 +1,25 @@
++<!-- Application Header -->
++<header class="bg-white border-b border-gray-200 shadow-sm">
++  <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between gap-4">
++
++    <div class="flex items-center gap-3">
++      <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center">
++        <span class="text-white text-2xl font-bold">T</span>
++      </div>
++
++      <div>
++        <h1 class="text-2xl font-bold text-gray-900">
++          TaskFlow
++        </h1>
++        <p class="text-sm text-gray-500">
++          Gestion des projets et des tâches
++        </p>
++      </div>
++    </div>
++
++    <span class="text-sm font-semibold px-3 py-1.5 rounded-full bg-yellow-100 text-yellow-800 whitespace-nowrap">
++      ★ Favoris ({{ favorites.count() }})
++    </span>
++
++  </div>
++</header>
+diff --git a/src/app/shared/components/app-header/app-header.ts b/src/app/shared/components/app-header/app-header.ts
+new file mode 100644
+index 0000000..a382db1
+--- /dev/null
++++ b/src/app/shared/components/app-header/app-header.ts
+@@ -0,0 +1,10 @@
++import { Component, inject } from '@angular/core';
++import { FavoritesService } from '../../../core/services/favorites.service';
++
++@Component({
++  selector: 'app-header',
++  templateUrl: './app-header.html',
++})
++export class AppHeader {
++  protected readonly favorites = inject(FavoritesService);
++}
+diff --git a/src/app/shared/components/empty-state/empty-state.html b/src/app/shared/components/empty-state/empty-state.html
+index a514e1a..37d3d41 100644
+--- a/src/app/shared/components/empty-state/empty-state.html
++++ b/src/app/shared/components/empty-state/empty-state.html
+@@ -1 +1,9 @@
+-<p>empty-state works!</p>
++<div
++  class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center">
++  <span class="text-4xl" aria-hidden="true">{{ icon() }}</span>
++  <p class="mt-3 text-base font-semibold text-slate-800">{{ title() }}</p>
++  @if (message()) {
++    <p class="mt-1 max-w-sm text-sm text-slate-500">{{ message() }}</p>
++  }
++  <div class="mt-4"><ng-content /></div>
++</div>
+diff --git a/src/app/shared/components/empty-state/empty-state.ts b/src/app/shared/components/empty-state/empty-state.ts
+index bc3b476..2c284e9 100644
+--- a/src/app/shared/components/empty-state/empty-state.ts
++++ b/src/app/shared/components/empty-state/empty-state.ts
+@@ -1,4 +1,4 @@
+-import { Component } from '@angular/core';
++import { Component, input } from '@angular/core';
+ 
+ @Component({
+   imports: [],
+@@ -6,4 +6,8 @@ import { Component } from '@angular/core';
+   styleUrl: './empty-state.css',
+   templateUrl: './empty-state.html',
+ })
+-export class EmptyState {}
++export class EmptyState {
++  icon = input('📭');
++  title = input.required<string>();
++  message = input('');
++}
+diff --git a/src/app/shared/components/modal/modal.ts b/src/app/shared/components/modal/modal.ts
+new file mode 100644
+index 0000000..d7750c9
+--- /dev/null
++++ b/src/app/shared/components/modal/modal.ts
+@@ -0,0 +1,31 @@
++import { Component, input, output } from '@angular/core';
++
++/** Boîte de dialogue réutilisable : le contenu est projeté via <ng-content>. */
++@Component({
++  selector: 'app-modal',
++  host: { '(document:keydown.escape)': 'closed.emit()' },
++  template: `
++    <div class="fixed inset-0 z-40 flex items-center justify-center p-4">
++      <div class="absolute inset-0 bg-gray-900/50" (click)="closed.emit()"></div>
++
++      <div
++        role="dialog"
++        aria-modal="true"
++        [attr.aria-label]="title()"
++        class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
++        <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
++          <h2 class="text-lg font-bold text-gray-900">{{ title() }}</h2>
++          <button type="button" (click)="closed.emit()" aria-label="Fermer"
++            class="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100">✕</button>
++        </div>
++        <div class="p-6">
++          <ng-content />
++        </div>
++      </div>
++    </div>
++  `,
++})
++export class Modal {
++  title = input.required<string>();
++  closed = output<void>();
++}
+diff --git a/src/app/shared/components/pagination/pagination.spec.ts b/src/app/shared/components/pagination/pagination.spec.ts
+new file mode 100644
+index 0000000..c931e30
+--- /dev/null
++++ b/src/app/shared/components/pagination/pagination.spec.ts
+@@ -0,0 +1,40 @@
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { Pagination } from './pagination';
++
++describe('Pagination', () => {
++  let fixture: ComponentFixture<Pagination>;
++
++  beforeEach(async () => {
++    await TestBed.configureTestingModule({ imports: [Pagination] }).compileComponents();
++    fixture = TestBed.createComponent(Pagination);
++  });
++
++  const setup = async (page: number, total: number, pageSize = 6) => {
++    fixture.componentRef.setInput('page', page);
++    fixture.componentRef.setInput('pageSize', pageSize);
++    fixture.componentRef.setInput('total', total);
++    await fixture.whenStable();
++  };
++
++  it('computes the visible range and the page count', async () => {
++    await setup(2, 14);
++    expect(fixture.componentInstance.totalPages()).toBe(3);
++    expect(fixture.componentInstance.from()).toBe(7);
++    expect(fixture.componentInstance.to()).toBe(12);
++  });
++
++  it('inserts ellipses for many pages', async () => {
++    await setup(5, 100);
++    expect(fixture.componentInstance.pages()).toEqual([1, 0, 4, 5, 6, 0, 17]);
++  });
++
++  it('emits the requested page', async () => {
++    await setup(1, 14);
++    let emitted = 0;
++    fixture.componentInstance.pageChange.subscribe(p => (emitted = p));
++    const next = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'))
++      .find(b => b.textContent?.includes('Suivant'))!;
++    next.click();
++    expect(emitted).toBe(2);
++  });
++});
+diff --git a/src/app/shared/components/pagination/pagination.ts b/src/app/shared/components/pagination/pagination.ts
+new file mode 100644
+index 0000000..c671ced
+--- /dev/null
++++ b/src/app/shared/components/pagination/pagination.ts
+@@ -0,0 +1,71 @@
++import { Component, computed, input, output } from '@angular/core';
++
++@Component({
++  selector: 'app-pagination',
++  template: `
++    @if (total() > 0) {
++      <nav class="flex flex-col items-center justify-between gap-3 sm:flex-row" aria-label="Pagination">
++        <p class="text-sm text-gray-600">
++          Affichage de <span class="font-medium">{{ from() }}</span> à
++          <span class="font-medium">{{ to() }}</span> sur
++          <span class="font-medium">{{ total() }}</span>
++        </p>
++
++        @if (totalPages() > 1) {
++          <div class="flex items-center gap-1">
++            <button type="button" class="btn-secondary btn-sm"
++              [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
++              ‹ Précédent
++            </button>
++
++            @for (p of pages(); track $index) {
++              @if (p === 0) {
++                <span class="px-2 text-gray-400" aria-hidden="true">…</span>
++              } @else {
++                <button type="button"
++                  class="btn btn-sm min-w-8"
++                  [class]="p === page()
++                    ? 'bg-indigo-600 text-white'
++                    : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
++                  [attr.aria-current]="p === page() ? 'page' : null"
++                  (click)="pageChange.emit(p)">
++                  {{ p }}
++                </button>
++              }
++            }
++
++            <button type="button" class="btn-secondary btn-sm"
++              [disabled]="page() >= totalPages()" (click)="pageChange.emit(page() + 1)">
++              Suivant ›
++            </button>
++          </div>
++        }
++      </nav>
++    }
++  `,
++})
++export class Pagination {
++  page = input.required<number>();
++  pageSize = input.required<number>();
++  total = input.required<number>();
++  pageChange = output<number>();
++
++  totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
++  from = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1));
++  to = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
++
++  /** Numéros de pages à afficher ; 0 représente « … ». */
++  pages = computed<number[]>(() => {
++    const last = this.totalPages();
++    const current = this.page();
++    if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
++    const set = new Set([1, last, current - 1, current, current + 1].filter(p => p >= 1 && p <= last));
++    const sorted = [...set].sort((a, b) => a - b);
++    const result: number[] = [];
++    sorted.forEach((p, i) => {
++      if (i > 0 && p - sorted[i - 1] > 1) result.push(0);
++      result.push(p);
++    });
++    return result;
++  });
++}
+diff --git a/src/app/shared/components/toast-container/toast-container.ts b/src/app/shared/components/toast-container/toast-container.ts
+new file mode 100644
+index 0000000..ea22ccb
+--- /dev/null
++++ b/src/app/shared/components/toast-container/toast-container.ts
+@@ -0,0 +1,45 @@
++import { Component, inject } from '@angular/core';
++import { NotificationService, NotificationType } from '../../../core/services/notification.service';
++
++@Component({
++  selector: 'app-toast-container',
++  template: `
++    <div
++      class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-4 sm:items-end"
++      aria-live="polite">
++      @for (n of notifications.notifications(); track n.id) {
++        <div
++          role="status"
++          class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg"
++          [class]="styles[n.type]">
++          <span aria-hidden="true">{{ icons[n.type] }}</span>
++          <p class="flex-1">{{ n.message }}</p>
++          <button
++            type="button"
++            (click)="notifications.dismiss(n.id)"
++            aria-label="Fermer la notification"
++            class="opacity-60 hover:opacity-100">
++            ✕
++          </button>
++        </div>
++      }
++    </div>
++  `,
++})
++export class ToastContainer {
++  protected readonly notifications = inject(NotificationService);
++
++  protected readonly styles: Record<NotificationType, string> = {
++    success:
++      'border-emerald-200 bg-emerald-50 text-emerald-800',
++    error:
++      'border-red-200 bg-red-50 text-red-800',
++    info: 'border-indigo-200 bg-indigo-50 text-indigo-800',
++  };
++
++  protected readonly icons: Record<NotificationType, string> = {
++    success: '✓',
++    error: '⚠',
++    info: 'ℹ',
++  };
++}
+diff --git a/src/app/shared/directives/overdue.spec.ts b/src/app/shared/directives/overdue.spec.ts
+index 85bdc10..2a2191c 100644
+--- a/src/app/shared/directives/overdue.spec.ts
++++ b/src/app/shared/directives/overdue.spec.ts
+@@ -1,8 +1,7 @@
+-import { Overdue } from './overdue';
++import { OverdueDirective } from './overdue';
+ 
+-describe('Overdue', () => {
++describe('OverdueDirective', () => {
+   it('should create an instance', () => {
+-    const directive = new Overdue();
+-    expect(directive).toBeTruthy();
++    expect(new OverdueDirective()).toBeTruthy();
+   });
+ });
+diff --git a/src/app/shared/validators/task.validators.spec.ts b/src/app/shared/validators/task.validators.spec.ts
+new file mode 100644
+index 0000000..70524dc
+--- /dev/null
++++ b/src/app/shared/validators/task.validators.spec.ts
+@@ -0,0 +1,27 @@
++import { FormControl, FormGroup } from '@angular/forms';
++import { doneRequiresDueDate, dueDateNotPast, notBlank, todayIso } from './task.validators';
++
++describe('task validators', () => {
++  it('notBlank rejects whitespace-only titles', () => {
++    expect(notBlank()(new FormControl('   '))).toEqual({ blank: true });
++    expect(notBlank()(new FormControl('Développer la page d’accueil'))).toBeNull();
++    expect(notBlank()(new FormControl(''))).toBeNull(); // laissé à required
++  });
++
++  it('dueDateNotPast rejects past dates and accepts today', () => {
++    const validator = dueDateNotPast();
++    expect(validator(new FormControl('2000-01-01'))?.['pastDate']).toBeTruthy();
++    expect(validator(new FormControl(todayIso()))).toBeNull();
++  });
++
++  it('dueDateNotPast accepts an unchanged past date (edit mode)', () => {
++    expect(dueDateNotPast(() => '2000-01-01')(new FormControl('2000-01-01'))).toBeNull();
++  });
++
++  it('doneRequiresDueDate flags a finished task without due date', () => {
++    const group = new FormGroup({ status: new FormControl('Terminé'), dueDate: new FormControl('') });
++    expect(doneRequiresDueDate()(group)).toEqual({ doneNeedsDueDate: true });
++    group.get('dueDate')!.setValue(todayIso());
++    expect(doneRequiresDueDate()(group)).toBeNull();
++  });
++});
+diff --git a/src/app/shared/validators/task.validators.ts b/src/app/shared/validators/task.validators.ts
+new file mode 100644
+index 0000000..dd9852e
+--- /dev/null
++++ b/src/app/shared/validators/task.validators.ts
+@@ -0,0 +1,42 @@
++import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
++
++/** Date locale du jour au format yyyy-MM-dd. */
++export function todayIso(): string {
++  const now = new Date();
++  const mm = String(now.getMonth() + 1).padStart(2, '0');
++  const dd = String(now.getDate()).padStart(2, '0');
++  return `${now.getFullYear()}-${mm}-${dd}`;
++}
++
++/** Le texte ne doit pas être constitué uniquement d'espaces. */
++export function notBlank(): ValidatorFn {
++  return (control: AbstractControl): ValidationErrors | null => {
++    const value = control.value;
++    if (typeof value !== 'string' || value.length === 0) return null; // laissé à `required`
++    return value.trim().length === 0 ? { blank: true } : null;
++  };
++}
++
++/**
++ * La date d'échéance doit être >= à aujourd'hui.
++ * - `unchangedValue` : valeur d'origine en mode édition (une échéance déjà dépassée
++ *   reste acceptée tant qu'on ne la modifie pas).
++ * - Une tâche « Terminé » peut avoir une échéance passée.
++ */
++export function dueDateNotPast(unchangedValue: () => string | null = () => null): ValidatorFn {
++  return (control: AbstractControl): ValidationErrors | null => {
++    const value = control.value as string | null;
++    if (!value || value === unchangedValue()) return null;
++    if (control.parent?.get('status')?.value === 'Terminé') return null;
++    return value < todayIso() ? { pastDate: { min: todayIso(), actual: value } } : null;
++  };
++}
++
++/** Validation de groupe : une tâche « Terminé » doit avoir une date d'échéance. */
++export function doneRequiresDueDate(): ValidatorFn {
++  return (group: AbstractControl): ValidationErrors | null => {
++    const status = group.get('status')?.value;
++    const dueDate = group.get('dueDate')?.value;
++    return status === 'Terminé' && !dueDate ? { doneNeedsDueDate: true } : null;
++  };
++}
+diff --git a/src/styles.css b/src/styles.css
+index 52f79d6..d8a44d0 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1 +1,42 @@
+ @import "tailwindcss";/* You can add global styles to this file, and also import other style files */
++
++/* Styles réutilisables des formulaires et boutons (même charte : indigo / gris) */
++@layer components {
++  .field-label {
++    @apply mb-1.5 block text-sm font-medium text-gray-700;
++  }
++  .field-input {
++    @apply block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-500;
++  }
++  .field-input.is-invalid {
++    @apply border-red-500 bg-red-50 focus:ring-red-500;
++  }
++  .field-input.is-valid {
++    @apply border-green-500 focus:ring-green-500;
++  }
++  .field-error {
++    @apply mt-1.5 text-xs font-medium text-red-600;
++  }
++  .field-hint {
++    @apply mt-1.5 text-xs text-gray-500;
++  }
++
++  .btn,
++  .btn-primary,
++  .btn-secondary,
++  .btn-danger {
++    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50;
++  }
++  .btn-primary {
++    @apply bg-indigo-600 text-white hover:bg-indigo-700;
++  }
++  .btn-secondary {
++    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
++  }
++  .btn-danger {
++    @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
++  }
++  .btn-sm {
++    @apply px-3 py-1.5 text-xs;
++  }
++}

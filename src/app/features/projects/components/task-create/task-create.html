@@ -1,0 +1,7 @@
+<section class="bg-white shadow-md rounded-xl p-8">
+  <h3 class="mb-6 text-lg font-bold text-gray-900">Nouvelle tâche</h3>
+  <app-task-form
+    [saving]="saving()"
+    (saved)="onSaved($event)"
+    (cancelled)="backToProject()" />
+</section>

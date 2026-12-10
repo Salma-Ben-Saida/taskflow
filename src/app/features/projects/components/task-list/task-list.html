@@ -14,9 +14,9 @@
         <app-task-item
   [task]="task"
   [showAssignee]="showAssignee()"
+  [projectId]="projectId()"
   [assigneeName]="getAssigneeName(task.assigneeId)"
   (taskStatusChange)="onStatusChange(task.id, $event)"
-  (editRequested)="taskEdit.emit(task)"
 />
       </li>
 

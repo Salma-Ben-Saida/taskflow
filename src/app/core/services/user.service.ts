@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, of, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, tap, throwError } from 'rxjs';
 import { API_URL } from '../api.config';
 import { httpErrorMessage } from '../utils/http-error';
 import { User } from '../../features/users/models/user.model';
@@ -45,6 +45,14 @@ export class UserService {
   getUserById(id: number): Observable<User | undefined> {
     return this.http.get<User>(`${this.url}/${id}`).pipe(
       catchError(() => of(undefined)),
+    );
+  }
+
+  /** Vrai si un utilisateur possède cette adresse e-mail (recherche côté serveur). */
+  emailExists(email: string): Observable<boolean> {
+    const wanted = email.trim().toLowerCase();
+    return this.http.get<User[]>(this.url, { params: { q: wanted } }).pipe(
+      map(users => users.some(u => u.email.toLowerCase() === wanted)),
     );
   }
 }

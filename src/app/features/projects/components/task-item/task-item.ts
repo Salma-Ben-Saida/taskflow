@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 import { Task, TaskStatus } from '../../models/task.model';
 
@@ -12,7 +13,7 @@ import { OverdueDirective } from '../../../../shared/directives/overdue';
 @Component({
   selector: 'app-task-item',
   standalone: true,
-  imports: [NgClass, DatePipe, TruncatePipe, DeadlinePipe, HighlightDirective, OverdueDirective],
+  imports: [NgClass, DatePipe, RouterLink, TruncatePipe, DeadlinePipe, HighlightDirective, OverdueDirective],
   templateUrl: './task-item.html',
   styleUrl: './task-item.css'
 })
@@ -23,8 +24,8 @@ export class TaskItem {
 
   // NEW: event sent to the parent (TaskList)
   taskStatusChange = output<TaskStatus>();
-  // Demande de modification : le parent affiche TaskForm
-  editRequested = output<void>();
+  /** Id du projet : nécessaire pour le lien « Modifier » (/projects/:id/tasks/:taskId/edit). */
+  projectId = input<number | undefined>(undefined);
 
   // NEW: status cycle
   private readonly nextStatus: Record<TaskStatus, TaskStatus> = {

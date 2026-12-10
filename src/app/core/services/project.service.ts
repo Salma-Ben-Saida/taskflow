@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, of, tap, throwError } from 'rxjs';
 import { API_URL } from '../api.config';
 import { httpErrorMessage } from '../utils/http-error';
 import { Project } from '../../features/projects/models/project.model';
@@ -46,6 +46,12 @@ export class ProjectService {
     if (this.loaded && !force) return;
     this.loaded = true;
     this.getProjects().subscribe({ error: () => (this.loaded = false) });
+  }
+
+  /** GET /projects/:id : `undefined` si le projet n'existe pas (ou si l'id est invalide). */
+  getProjectById(id: number): Observable<Project | undefined> {
+    if (!Number.isInteger(id)) return of(undefined);
+    return this.http.get<Project>(`${this.url}/${id}`).pipe(catchError(() => of(undefined)));
   }
 
   /** POST /projects */

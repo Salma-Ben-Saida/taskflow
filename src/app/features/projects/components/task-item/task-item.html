@@ -78,12 +78,13 @@
       class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg">
       Changer le statut
     </button>
-    <button
-      type="button"
-      (click)="editRequested.emit()"
-      class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
-      Modifier
-    </button>
+    @if (projectId() !== undefined) {
+      <a
+        [routerLink]="['/projects', projectId(), 'tasks', task().id, 'edit']"
+        class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
+        Modifier
+      </a>
+    }
   </div>
 
 </article>

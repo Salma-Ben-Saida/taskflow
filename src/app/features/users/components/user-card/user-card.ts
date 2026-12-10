@@ -1,10 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 import { LowerCasePipe, NgClass, NgStyle, TitleCasePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { User, UserRole } from '../../models/user.model';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 
 @Component({
-  imports: [NgClass, NgStyle, TitleCasePipe, LowerCasePipe, InitialsPipe],
+  imports: [RouterLink, NgClass, NgStyle, TitleCasePipe, LowerCasePipe, InitialsPipe],
   selector: 'app-user-card',
   styleUrl: './user-card.css',
   templateUrl: './user-card.html',

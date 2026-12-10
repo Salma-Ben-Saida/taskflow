@@ -1,0 +1,18 @@
+<div class="max-w-2xl mx-auto p-6">
+  @if (project(); as p) {
+    <div class="bg-white shadow-md rounded-xl p-8">
+      <h2 class="mb-6 text-2xl font-bold text-gray-900">Modifier le projet</h2>
+      <app-project-form
+        [project]="p"
+        [saving]="saving()"
+        (saved)="onSaved($event)"
+        (cancelled)="onCancelled()" />
+    </div>
+  } @else if (project() === undefined) {
+    <app-empty-state icon="🔎" title="Projet introuvable" message="Ce projet n'existe pas ou a été supprimé.">
+      <a routerLink="/projects" class="btn-primary">← Retour aux projets</a>
+    </app-empty-state>
+  } @else {
+    <div class="h-96 animate-pulse rounded-xl bg-gray-200" aria-busy="true" aria-label="Chargement du projet"></div>
+  }
+</div>

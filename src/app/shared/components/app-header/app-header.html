@@ -1,8 +1,8 @@
 <!-- Application Header -->
 <header class="bg-white border-b border-gray-200 shadow-sm">
-  <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between gap-4">
+  <div class="max-w-7xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
 
-    <div class="flex items-center gap-3">
+    <a routerLink="/projects" class="flex items-center gap-3">
       <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center">
         <span class="text-white text-2xl font-bold">T</span>
       </div>
@@ -15,11 +15,48 @@
           Gestion des projets et des tâches
         </p>
       </div>
-    </div>
+    </a>
 
-    <span class="text-sm font-semibold px-3 py-1.5 rounded-full bg-yellow-100 text-yellow-800 whitespace-nowrap">
-      ★ Favoris ({{ favorites.count() }})
-    </span>
+    <nav class="flex flex-wrap items-center gap-2" aria-label="Navigation principale">
+      <!-- exact: true, sinon le lien reste actif sur /projects/new -->
+      <a
+        routerLink="/projects"
+        routerLinkActive="bg-indigo-50 text-indigo-700"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100">
+        Projets
+      </a>
+      <a
+        routerLink="/users"
+        routerLinkActive="bg-indigo-50 text-indigo-700"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100">
+        Utilisateurs
+      </a>
+      <a
+        routerLink="/favorites"
+        routerLinkActive="bg-yellow-200"
+        class="text-sm font-semibold px-3 py-1.5 rounded-full bg-yellow-100 text-yellow-800 whitespace-nowrap">
+        ★ Favoris ({{ favorites.count() }})
+      </a>
+      <a
+        routerLink="/admin"
+        routerLinkActive="bg-indigo-50 text-indigo-700"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100">
+        Admin
+      </a>
+
+      <!-- Authentification simulée (AuthService) -->
+      <button
+        type="button"
+        (click)="auth.toggleAdmin()"
+        [attr.aria-pressed]="auth.isAdmin()"
+        class="ml-2 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
+        [class]="auth.isAdmin()
+          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+          : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'">
+        Admin : {{ auth.isAdmin() ? 'oui' : 'non' }}
+      </button>
+    </nav>
 
   </div>
 </header>

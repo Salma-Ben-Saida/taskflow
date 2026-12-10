@@ -14,10 +14,11 @@ export class TaskList {
 
   tasks = input.required<Task[]>();
   showAssignee = input<boolean>(false);
+  /** Id du projet des tâches (pour les liens « Modifier »). */
+  projectId = input<number | undefined>(undefined);
 
   // Event sent to the parent (ProjectCard)
   taskStatusChange = output<{ taskId: number; status: TaskStatus }>();
-  taskEdit = output<Task>();
 
   // Liste partagée : une seule requête HTTP pour tous les TaskList
   users = this.userService.users;

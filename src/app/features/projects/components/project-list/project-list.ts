@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Project, ProjectStatus } from '../../models/project.model';
 import { TaskStatusChange } from '../../models/task.model';
 import { ProjectService } from '../../../../core/services/project.service';
@@ -9,14 +9,12 @@ import { FavoritesService } from '../../../../core/services/favorites.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { httpErrorMessage } from '../../../../core/utils/http-error';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { Modal } from '../../../../shared/components/modal/modal';
 import { Pagination } from '../../../../shared/components/pagination/pagination';
 import { ProjectCard } from '../project-card/project-card';
-import { ProjectForm, ProjectFormValue } from '../project-form/project-form';
 
 @Component({
   selector: 'app-project-list',
-  imports: [FormsModule, ProjectCard, ProjectForm, Modal, Pagination, EmptyState],
+  imports: [FormsModule, RouterLink, ProjectCard, Pagination, EmptyState],
   templateUrl: './project-list.html',
 })
 export class ProjectList {
@@ -24,6 +22,11 @@ export class ProjectList {
   private readonly taskService = inject(TaskService);
   private readonly notifications = inject(NotificationService);
   private readonly favorites = inject(FavoritesService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Query param ?q= (withComponentInputBinding) : la recherche survit au rechargement. */
+  readonly q = input<string | undefined>(undefined);
 
   // État partagé : le Signal vit dans ProjectService
   protected readonly projects = this.projectService.projects;
@@ -34,7 +37,8 @@ export class ProjectList {
   readonly statuses: ProjectStatus[] = ['En attente', 'En cours', 'Terminé'];
   readonly pageSizes = [3, 6, 9, 12];
 
-  searchTerm = signal('');
+  /** Terme saisi : initialisé et resynchronisé depuis l'URL, mais modifiable immédiatement. */
+  searchTerm = linkedSignal(() => this.q() ?? '');
   statusFilter = signal<ProjectStatus | 'all'>('all');
   favoritesOnly = signal(false);
   pageSize = signal(6);
@@ -61,12 +65,6 @@ export class ProjectList {
     return this.filteredProjects().slice(start, start + this.pageSize());
   });
 
-  // ----- ProjectForm (création / modification) -----
-  /** null = fermé ; { project: null } = création ; { project } = modification. */
-  protected readonly formState = signal<{ project: Project | null } | null>(null);
-  protected readonly saving = signal(false);
-  private readonly projectForm = viewChild(ProjectForm);
-
   constructor() {
     console.log('ProjectList utilise ProjectService ID =', this.projectService.instanceId);
     this.projectService.loadProjects();
@@ -75,6 +73,13 @@ export class ProjectList {
   protected setSearch(term: string): void {
     this.searchTerm.set(term);
     this.requestedPage.set(1);
+    // Reflète la recherche dans l'URL (/projects?q=site) sans empiler l'historique.
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: term.trim() || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected setStatus(status: ProjectStatus | 'all'): void {
@@ -98,43 +103,6 @@ export class ProjectList {
 
   protected retry(): void {
     this.projectService.loadProjects(true);
-  }
-
-  protected openCreate(): void {
-    this.formState.set({ project: null });
-  }
-
-  protected openEdit(project: Project): void {
-    this.formState.set({ project });
-  }
-
-  protected closeForm(): void {
-    if (this.saving()) return;
-    this.formState.set(null);
-  }
-
-  onProjectSelected(project: Project): void {
-    console.log(project);
-  }
-
-  /** Reçoit les données validées de ProjectForm (output) et appelle l'API. */
-  protected onProjectSaved(value: ProjectFormValue): void {
-    const editing = this.formState()?.project ?? null;
-    const request$ = editing
-      ? this.projectService.updateProject(editing.id, value)
-      : this.projectService.addProject(value);
-
-    this.saving.set(true);
-    request$.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: project => {
-        this.projectForm()?.reset();
-        this.formState.set(null);
-        this.notifications.success(
-          editing ? `Projet « ${project.name} » modifié.` : `Projet « ${project.name} » ajouté.`,
-        );
-      },
-      error: err => this.notifications.error(httpErrorMessage(err)),
-    });
   }
 
   protected onDeleteRequested(project: Project): void {

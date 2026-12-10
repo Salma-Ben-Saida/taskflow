@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ProjectList } from './project-list';
 
 describe('ProjectList', () => {
@@ -9,7 +10,7 @@ describe('ProjectList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectList);
@@ -20,10 +21,15 @@ describe('ProjectList', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('opens the project form from the « Nouveau projet » button', async () => {
+  it('points « Nouveau projet » to /projects/new', () => {
     const el = fixture.nativeElement as HTMLElement;
-    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent?.includes('Nouveau projet'))!.click();
+    const link = Array.from(el.querySelectorAll('a')).find(a => a.textContent?.includes('Nouveau projet'))!;
+    expect(link.getAttribute('href')).toBe('/projects/new');
+  });
+
+  it('initialises the search term from the q query param', async () => {
+    fixture.componentRef.setInput('q', 'site');
     await fixture.whenStable();
-    expect(el.querySelector('app-project-form')).toBeTruthy();
+    expect(fixture.componentInstance.searchTerm()).toBe('site');
   });
 });

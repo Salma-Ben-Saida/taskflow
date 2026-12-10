@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ProjectCard } from './project-card';
 import { Project } from '../../models/project.model';
 
@@ -21,7 +22,7 @@ describe('ProjectCard', () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [ProjectCard],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectCard);
@@ -31,6 +32,15 @@ describe('ProjectCard', () => {
 
   it('should create', () => {
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('links to the detail, edit and new-task routes', () => {
+    const hrefs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map(a =>
+      a.getAttribute('href'),
+    );
+    expect(hrefs).toContain('/projects/1');
+    expect(hrefs).toContain('/projects/1/edit');
+    expect(hrefs).toContain('/projects/1/tasks/new');
   });
 
   it('toggles the favorite star', async () => {

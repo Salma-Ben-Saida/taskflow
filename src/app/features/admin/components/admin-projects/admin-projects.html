@@ -1,0 +1,37 @@
+<div class="max-w-5xl mx-auto p-6 space-y-6">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-2xl font-bold text-gray-900">Administration · Projets</h2>
+    <a routerLink="/admin" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">← Tableau de bord</a>
+  </div>
+
+  <div class="overflow-x-auto bg-white shadow-md rounded-xl">
+    <table class="min-w-full text-left text-sm">
+      <thead class="border-b border-gray-200 text-gray-500">
+        <tr>
+          <th class="px-4 py-3 font-medium">Projet</th>
+          <th class="px-4 py-3 font-medium">Statut</th>
+          <th class="px-4 py-3 font-medium">Tâches</th>
+          <th class="px-4 py-3 font-medium">Budget</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        @for (p of projects(); track p.id) {
+          <tr>
+            <td class="px-4 py-3 font-medium text-gray-900">{{ p.name }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ p.status }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ p.tasks.length }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ p.budget | currency:'TND':'code':'1.0-0' }}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <a [routerLink]="['/projects', p.id]" class="text-indigo-600 hover:text-indigo-800">Détail</a>
+              ·
+              <a [routerLink]="['/projects', p.id, 'edit']" class="text-indigo-600 hover:text-indigo-800">Modifier</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="px-4 py-6 text-center italic text-gray-500">Aucun projet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

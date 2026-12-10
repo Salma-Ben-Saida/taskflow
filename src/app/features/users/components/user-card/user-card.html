@@ -5,7 +5,11 @@
   </div>
 
   <div class="flex-1 min-w-0">
-    <p class="font-semibold text-gray-900 truncate">{{ user().name | titlecase }}</p>
+    <a
+      [routerLink]="['/users', user().id]"
+      class="block font-semibold text-gray-900 truncate hover:text-indigo-600 hover:underline">
+      {{ user().name | titlecase }}
+    </a>
     <p class="text-sm text-gray-500 truncate">{{ user().email | lowercase }}</p>
     <p class="text-xs text-gray-400">{{ user().role }}</p>
 

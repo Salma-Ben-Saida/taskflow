@@ -1,0 +1,31 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="cf-author" class="field-label">Auteur <span class="text-red-500" aria-hidden="true">*</span></label>
+      <input id="cf-author" type="text" formControlName="author" appShowError
+        placeholder="Votre nom" class="field-input" />
+    </div>
+
+    <div>
+      <label for="cf-email" class="field-label">E-mail <span class="text-red-500" aria-hidden="true">*</span></label>
+      <input id="cf-email" type="email" formControlName="email" appShowError
+        placeholder="prenom.nom@taskflow.tn" class="field-input" />
+      @if (form.controls.email.pending) {
+        <p class="field-hint">Vérification de l'adresse…</p>
+      }
+    </div>
+  </div>
+
+  <div>
+    <label for="cf-content" class="field-label">Commentaire <span class="text-red-500" aria-hidden="true">*</span></label>
+    <textarea id="cf-content" rows="3" formControlName="content" appShowError
+      placeholder="Votre commentaire (10 caractères minimum)…" class="field-input resize-y"></textarea>
+  </div>
+
+  <div class="flex justify-end">
+    <button type="submit" class="btn-primary" [disabled]="form.invalid || form.pending">
+      Ajouter commentaire
+    </button>
+  </div>
+</form>

@@ -1,53 +1,34 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import {
   CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle,
   PercentPipe, UpperCasePipe, SlicePipe,
 } from '@angular/common';
-import { finalize } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { Project } from '../../models/project.model';
-import { Task, TaskStatus, TaskStatusChange } from '../../models/task.model';
+import { TaskStatus, TaskStatusChange } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
-import { TaskForm, TaskFormValue } from '../task-form/task-form';
-import { Modal } from '../../../../shared/components/modal/modal';
 import { FavoritesService } from '../../../../core/services/favorites.service';
-import { NotificationService } from '../../../../core/services/notification.service';
-import { TaskService } from '../../../../core/services/task.service';
-import { httpErrorMessage } from '../../../../core/utils/http-error';
 
 @Component({
   selector: 'app-project-card',
   imports: [
-    TaskList, TaskForm, Modal, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
+    RouterLink, TaskList, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
     PercentPipe, DecimalPipe, KeyValuePipe, SlicePipe
   ],
   templateUrl: './project-card.html',
   host: { class: 'block' },
 })
 export class ProjectCard {
-  private readonly taskService = inject(TaskService);
-  private readonly notifications = inject(NotificationService);
   protected readonly favorites = inject(FavoritesService);
 
   project = input.required<Project>();
-  projectSelected = output<Project>();
   taskStatusChange = output<TaskStatusChange>();
-  editRequested = output<Project>();
   deleteRequested = output<Project>();
 
   showAllTasks = signal(false);
 
-  // ----- TaskForm (création / modification d'une tâche) -----
-  protected readonly taskFormOpen = signal(false);
-  protected readonly editingTask = signal<Task | null>(null);
-  protected readonly savingTask = signal(false);
-  private readonly taskForm = viewChild(TaskForm);
-
   toggleTasks(): void {
     this.showAllTasks.update(value => !value);
-  }
-
-  selectProject(): void {
-    this.projectSelected.emit(this.project());
   }
 
   // Adds the projectId then forwards upward
@@ -56,44 +37,6 @@ export class ProjectCard {
       projectId: this.project().id,
       taskId: event.taskId,
       status: event.status,
-    });
-  }
-
-  protected openAddTask(): void {
-    this.editingTask.set(null);
-    this.taskFormOpen.set(true);
-  }
-
-  protected openEditTask(task: Task): void {
-    this.editingTask.set(task);
-    this.taskFormOpen.set(true);
-  }
-
-  protected closeTaskForm(): void {
-    if (this.savingTask()) return;
-    this.taskFormOpen.set(false);
-    this.editingTask.set(null);
-  }
-
-  /** Reçoit la tâche validée émise par TaskForm et l'enregistre via HTTP. */
-  protected onTaskSaved(value: TaskFormValue): void {
-    const editing = this.editingTask();
-    const request$ = editing
-      ? this.taskService.updateTask(editing.id, value)
-      : this.taskService.addTask(this.project().id, value);
-
-    this.savingTask.set(true);
-    request$.pipe(finalize(() => this.savingTask.set(false))).subscribe({
-      next: task => {
-        this.taskForm()?.reset();
-        this.taskFormOpen.set(false);
-        this.editingTask.set(null);
-        this.showAllTasks.set(true);
-        this.notifications.success(
-          editing ? `Tâche « ${task.title} » modifiée.` : `Tâche « ${task.title} » ajoutée.`,
-        );
-      },
-      error: err => this.notifications.error(httpErrorMessage(err)),
     });
   }
 

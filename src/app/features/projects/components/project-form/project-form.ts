@@ -76,6 +76,11 @@ export class ProjectForm {
     this.saved.emit(value);
   }
 
+  /** Vrai si l'utilisateur a modifié le formulaire (utilisé par unsavedChangesGuard). */
+  isDirty(): boolean {
+    return !!this.ngForm().dirty;
+  }
+
   /** Réinitialise le formulaire (appelé par le parent après un enregistrement réussi). */
   reset(): void {
     this.ngForm().resetForm();

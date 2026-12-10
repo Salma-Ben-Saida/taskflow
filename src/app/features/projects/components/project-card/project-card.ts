@@ -1,7 +1,7 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import {
   CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle,
-  PercentPipe, UpperCasePipe,
+  PercentPipe, UpperCasePipe, SlicePipe,
 } from '@angular/common';
 import { Project } from '../../models/project.model';
 import { TaskStatus, TaskStatusChange } from '../../models/task.model';
@@ -11,7 +11,7 @@ import { TaskList } from '../task-list/task-list';
   selector: 'app-project-card',
   imports: [
     TaskList, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
-    PercentPipe, DecimalPipe, KeyValuePipe,
+    PercentPipe, DecimalPipe, KeyValuePipe, SlicePipe
   ],
   templateUrl: './project-card.html',
   host: { class: 'block' },
@@ -19,6 +19,11 @@ import { TaskList } from '../task-list/task-list';
 export class ProjectCard {
   project = input.required<Project>();
   projectSelected = output<Project>();
+  showAllTasks = signal(false);
+
+toggleTasks(): void {
+  this.showAllTasks.update(value => !value);
+}
 
   // NEW: event sent to the parent (ProjectList)
   taskStatusChange = output<TaskStatusChange>();

@@ -22,10 +22,15 @@ export class ProjectList {
   });
 
   constructor() {
-    this.projectService.getProjects().subscribe(projects => {
-      this.projects.set(projects);
-    });
-  }
+  console.log(
+    'ProjectList utilise ProjectService ID =',
+    this.projectService.instanceId
+  );
+
+  this.projectService.getProjects().subscribe(projects => {
+    this.projects.set(projects);
+  });
+}
 
   onProjectSelected(project: Project): void {
     console.log(project);

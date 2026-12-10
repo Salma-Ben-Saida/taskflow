@@ -3,8 +3,16 @@ import { Observable, of } from 'rxjs';
 import { User } from '../../features/users/models/user.model';
 import { USERS } from '../../features/users/data/users.data';
 
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
+
+  readonly instanceId = Math.random().toString(36).substring(2, 9);
+
+  constructor() {
+    console.log('UserService créé. ID =', this.instanceId);
+  }
+
   getUsers(): Observable<User[]> {
     return of(USERS);
   }

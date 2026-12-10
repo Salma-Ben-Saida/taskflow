@@ -1,0 +1,1755 @@
+From 007643f572283e6382c1dc5cb587b7e0bd4e3ba5 Mon Sep 17 00:00:00 2001
+From: dev <dev@example.com>
+Date: Thu, 10 Dec 2026 21:33:30 +0000
+Subject: [PATCH] feat(projects): collapsible project cards and pop-up forms
+
+- Project cards show only the general data; clicking a card expands its tasks
+  (animated, 'Voir plus' kept, cards of the same row stay aligned).
+- Project and task forms open in a modal (FormDialogService + <app-form-dialog>)
+  instead of dedicated routes; the four form pages/routes are removed.
+- Modernised dashboard styling (cards, toolbar, modal animation, focus, scroll lock).
+- Specs updated/added for the new behaviour.
+---
+ src/app/app.html                              |   3 +
+ src/app/app.routes.spec.ts                    |  24 +-
+ src/app/app.routes.ts                         |  19 +-
+ src/app/app.ts                                |   3 +-
+ src/app/core/services/form-dialog.service.ts  |  41 +++
+ .../admin-projects/admin-projects.html        |   2 +-
+ .../admin-projects/admin-projects.ts          |   7 +
+ .../favorites-page/favorites-page.html        |   4 +-
+ .../components/form-dialog/form-dialog.html   |  19 ++
+ .../form-dialog/form-dialog.spec.ts           | 103 +++++++
+ .../components/form-dialog/form-dialog.ts     |  87 ++++++
+ .../components/project-card/project-card.html | 253 ++++++++++--------
+ .../project-card/project-card.spec.ts         |  46 +++-
+ .../components/project-card/project-card.ts   |  46 +++-
+ .../project-create/project-create.html        |   9 -
+ .../project-create/project-create.ts          |  54 ----
+ .../project-details/project-details.html      |   9 +-
+ .../project-details/project-details.ts        |  28 +-
+ .../components/project-edit/project-edit.html |  18 --
+ .../components/project-edit/project-edit.ts   |  64 -----
+ .../components/project-list/project-list.html |  30 ++-
+ .../project-list/project-list.spec.ts         |  10 +-
+ .../components/project-list/project-list.ts   |  11 +-
+ .../components/task-create/task-create.html   |   7 -
+ .../components/task-create/task-create.ts     |  50 ----
+ .../components/task-edit/task-edit.html       |  16 --
+ .../components/task-edit/task-edit.ts         |  60 -----
+ .../components/task-form/task-form.ts         |   5 +
+ .../components/task-item/task-item.html       |   7 +-
+ .../components/task-item/task-item.spec.ts    |  18 +-
+ .../components/task-item/task-item.ts         |  16 +-
+ src/app/shared/components/modal/modal.ts      |  26 +-
+ src/styles.css                                |  18 +-
+ 33 files changed, 649 insertions(+), 464 deletions(-)
+ create mode 100644 src/app/core/services/form-dialog.service.ts
+ create mode 100644 src/app/features/projects/components/form-dialog/form-dialog.html
+ create mode 100644 src/app/features/projects/components/form-dialog/form-dialog.spec.ts
+ create mode 100644 src/app/features/projects/components/form-dialog/form-dialog.ts
+ delete mode 100644 src/app/features/projects/components/project-create/project-create.html
+ delete mode 100644 src/app/features/projects/components/project-create/project-create.ts
+ delete mode 100644 src/app/features/projects/components/project-edit/project-edit.html
+ delete mode 100644 src/app/features/projects/components/project-edit/project-edit.ts
+ delete mode 100644 src/app/features/projects/components/task-create/task-create.html
+ delete mode 100644 src/app/features/projects/components/task-create/task-create.ts
+ delete mode 100644 src/app/features/projects/components/task-edit/task-edit.html
+ delete mode 100644 src/app/features/projects/components/task-edit/task-edit.ts
+
+diff --git a/src/app/app.html b/src/app/app.html
+index c71cdba..1de38ba 100644
+--- a/src/app/app.html
++++ b/src/app/app.html
+@@ -18,6 +18,9 @@
+     <router-outlet />
+   </main>
+ 
++  <!-- Formulaires projet / tâche en pop-up (ouverts via FormDialogService) -->
++  <app-form-dialog />
++
+   <app-toast-container />
+ 
+ </div>
+diff --git a/src/app/app.routes.spec.ts b/src/app/app.routes.spec.ts
+index cca7e24..f5538c3 100644
+--- a/src/app/app.routes.spec.ts
++++ b/src/app/app.routes.spec.ts
+@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
+ import { routes } from './app.routes';
+ import { AuthService } from './core/services/auth.service';
+ import { ProjectList } from './features/projects/components/project-list/project-list';
+-import { ProjectCreate } from './features/projects/components/project-create/project-create';
++import { FormDialogService } from './core/services/form-dialog.service';
+ import { Project } from './features/projects/models/project.model';
+ 
+ const PROJECT: Project = {
+@@ -88,26 +88,30 @@ describe('app routes', () => {
+     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Page introuvable');
+   });
+ 
+-  it('displays the task form under the project detail (child route, inherited :id)', async () => {
+-    await navigateResolving('/projects/1/tasks/new', 1, PROJECT);
+-    const el = harness.routeNativeElement as HTMLElement; // <app-project-details>
+-    expect(el.querySelector('app-task-create app-task-form')).toBeTruthy();
++  it('has no dedicated form pages any more (forms are pop-ups)', async () => {
++    await harness.navigateByUrl('/projects/1/edit');
++    expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Page introuvable');
+   });
+ 
+-  it('does not match projects/new as an :id', async () => {
++  it('redirects projects/new to the list instead of matching it as an :id', async () => {
+     await harness.navigateByUrl('/projects/new');
+     flushLists();
+-    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ProjectCreate);
++    expect(router.url).toBe('/projects');
++    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ProjectList);
+   });
+ 
+-  it('re-runs the resolver when coming back from a task form (runGuardsAndResolvers: always)', async () => {
+-    await navigateResolving('/projects/1/tasks/new', 1, PROJECT);
++  it('re-runs the resolver after a pop-up form saves (runGuardsAndResolvers: always)', async () => {
++    await navigateResolving('/projects/1', 1, PROJECT);
+ 
+     const withNewTask: Project = {
+       ...PROJECT,
+       tasks: [...PROJECT.tasks, { id: 2, title: 'Nouvelle', priority: 'Basse', status: 'En attente' }],
+     };
+-    await navigateResolving('/projects/1', 1, withNewTask);
++    TestBed.inject(FormDialogService).saved.next();
++    const req = await vi.waitFor(() => http.expectOne(r => r.url.endsWith('/projects/1')));
++    req.flush(withNewTask);
++    await harness.fixture.whenStable();
++    flushLists();
+     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Nouvelle');
+   });
+ 
+diff --git a/src/app/app.routes.ts b/src/app/app.routes.ts
+index 5096465..14d9eb7 100644
+--- a/src/app/app.routes.ts
++++ b/src/app/app.routes.ts
+@@ -1,13 +1,8 @@
+ import { Routes } from '@angular/router';
+ import { adminGuard } from './core/guards/admin.guard';
+-import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
+ import { FavoritesPage } from './features/favorites/components/favorites-page/favorites-page';
+-import { ProjectCreate } from './features/projects/components/project-create/project-create';
+ import { ProjectDetails } from './features/projects/components/project-details/project-details';
+-import { ProjectEdit } from './features/projects/components/project-edit/project-edit';
+ import { ProjectList } from './features/projects/components/project-list/project-list';
+-import { TaskCreate } from './features/projects/components/task-create/task-create';
+-import { TaskEdit } from './features/projects/components/task-edit/task-edit';
+ import { projectResolver } from './features/projects/resolvers/project.resolver';
+ import { UserDetails } from './features/users/components/user-details/user-details';
+ import { UserList } from './features/users/components/user-list/user-list';
+@@ -17,20 +12,16 @@ export const routes: Routes = [
+   { path: '', pathMatch: 'full', redirectTo: 'projects' },
+ 
+   { path: 'projects', component: ProjectList },
+-  // `projects/new` doit être déclaré AVANT `projects/:id`, sinon « new » serait pris pour un id.
+-  { path: 'projects/new', component: ProjectCreate, canDeactivate: [unsavedChangesGuard] },
+-  { path: 'projects/:id/edit', component: ProjectEdit, canDeactivate: [unsavedChangesGuard] },
++  // Les formulaires projet / tâche s'ouvrent en pop-up (FormDialogService) : plus de pages dédiées.
++  // Anciennes URL conservées : /projects/new ne doit pas être pris pour un :id.
++  { path: 'projects/new', redirectTo: 'projects' },
+   {
+     path: 'projects/:id',
+     component: ProjectDetails,
+-    // Le projet est chargé avant l'affichage, puis rechargé à chaque navigation
+-    // (ex. retour d'un formulaire de tâche) pour afficher les nouvelles tâches.
++    // Le projet est chargé avant l'affichage, puis rechargé après chaque enregistrement
++    // depuis un formulaire pop-up (voir ProjectDetails) pour afficher les changements.
+     resolve: { project: projectResolver },
+     runGuardsAndResolvers: 'always',
+-    children: [
+-      { path: 'tasks/new', component: TaskCreate },
+-      { path: 'tasks/:taskId/edit', component: TaskEdit },
+-    ],
+   },
+ 
+   { path: 'users', component: UserList },
+diff --git a/src/app/app.ts b/src/app/app.ts
+index 5b3b001..5e86d9f 100644
+--- a/src/app/app.ts
++++ b/src/app/app.ts
+@@ -3,12 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import {
+   NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet,
+ } from '@angular/router';
++import { FormDialog } from './features/projects/components/form-dialog/form-dialog';
+ import { AppHeader } from './shared/components/app-header/app-header';
+ import { ToastContainer } from './shared/components/toast-container/toast-container';
+ 
+ @Component({
+   selector: 'app-root',
+-  imports: [AppHeader, RouterOutlet, ToastContainer],
++  imports: [AppHeader, RouterOutlet, ToastContainer, FormDialog],
+   templateUrl: './app.html',
+ })
+ export class App {
+diff --git a/src/app/core/services/form-dialog.service.ts b/src/app/core/services/form-dialog.service.ts
+new file mode 100644
+index 0000000..8a4e29e
+--- /dev/null
++++ b/src/app/core/services/form-dialog.service.ts
+@@ -0,0 +1,41 @@
++import { Injectable, inject, signal } from '@angular/core';
++import { Subject } from 'rxjs';
++import { Project } from '../../features/projects/models/project.model';
++import { Task } from '../../features/projects/models/task.model';
++import { ProjectService } from './project.service';
++
++/** Formulaire actuellement affiché en fenêtre modale (`null` = aucun). */
++export type FormDialogState =
++  | { kind: 'project'; project: Project | null }
++  | { kind: 'task'; projectId: number; task: Task | null };
++
++/**
++ * Point d'entrée unique pour ouvrir les formulaires projet / tâche en pop-up.
++ * Le composant <app-form-dialog /> (monté une seule fois dans app.html) les affiche.
++ */
++@Injectable({ providedIn: 'root' })
++export class FormDialogService {
++  private readonly projectService = inject(ProjectService);
++
++  readonly current = signal<FormDialogState | null>(null);
++
++  /** Émis après chaque enregistrement réussi (ex. la page de détail s'en sert pour se rafraîchir). */
++  readonly saved = new Subject<void>();
++
++  /** Création (sans argument) ou modification d'un projet. */
++  openProject(project: Project | null = null): void {
++    // Les ids sont calculés à partir de la liste partagée : elle doit être chargée.
++    this.projectService.loadProjects();
++    this.current.set({ kind: 'project', project });
++  }
++
++  /** Création (sans `task`) ou modification d'une tâche du projet `projectId`. */
++  openTask(projectId: number, task: Task | null = null): void {
++    this.projectService.loadProjects();
++    this.current.set({ kind: 'task', projectId, task });
++  }
++
++  close(): void {
++    this.current.set(null);
++  }
++}
+diff --git a/src/app/features/admin/components/admin-projects/admin-projects.html b/src/app/features/admin/components/admin-projects/admin-projects.html
+index ded5aaf..97d818c 100644
+--- a/src/app/features/admin/components/admin-projects/admin-projects.html
++++ b/src/app/features/admin/components/admin-projects/admin-projects.html
+@@ -25,7 +25,7 @@
+             <td class="px-4 py-3 text-right whitespace-nowrap">
+               <a [routerLink]="['/projects', p.id]" class="text-indigo-600 hover:text-indigo-800">Détail</a>
+               ·
+-              <a [routerLink]="['/projects', p.id, 'edit']" class="text-indigo-600 hover:text-indigo-800">Modifier</a>
++              <button type="button" (click)="edit(p)" class="text-indigo-600 hover:text-indigo-800">Modifier</button>
+             </td>
+           </tr>
+         } @empty {
+diff --git a/src/app/features/admin/components/admin-projects/admin-projects.ts b/src/app/features/admin/components/admin-projects/admin-projects.ts
+index 15301a6..ae957dd 100644
+--- a/src/app/features/admin/components/admin-projects/admin-projects.ts
++++ b/src/app/features/admin/components/admin-projects/admin-projects.ts
+@@ -1,7 +1,9 @@
+ import { CurrencyPipe } from '@angular/common';
+ import { Component, inject } from '@angular/core';
+ import { RouterLink } from '@angular/router';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { ProjectService } from '../../../../core/services/project.service';
++import { Project } from '../../../projects/models/project.model';
+ 
+ @Component({
+   selector: 'app-admin-projects',
+@@ -10,10 +12,15 @@ import { ProjectService } from '../../../../core/services/project.service';
+ })
+ export class AdminProjects {
+   private readonly projectService = inject(ProjectService);
++  private readonly dialog = inject(FormDialogService);
+ 
+   protected readonly projects = this.projectService.projects;
+ 
+   constructor() {
+     this.projectService.loadProjects();
+   }
++
++  protected edit(project: Project): void {
++    this.dialog.openProject(project);
++  }
+ }
+diff --git a/src/app/features/favorites/components/favorites-page/favorites-page.html b/src/app/features/favorites/components/favorites-page/favorites-page.html
+index a63146a..7af3028 100644
+--- a/src/app/features/favorites/components/favorites-page/favorites-page.html
++++ b/src/app/features/favorites/components/favorites-page/favorites-page.html
+@@ -13,7 +13,7 @@
+     </div>
+   }
+ 
+-  <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
++  <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+     @for (project of favoriteProjects(); track project.id) {
+       <app-project-card
+         [project]="project"
+@@ -21,7 +21,7 @@
+         (deleteRequested)="onDeleteRequested($event)" />
+     } @empty {
+       @if (loading()) {
+-        <div class="h-[32rem] animate-pulse rounded-xl bg-gray-200" aria-busy="true"></div>
++        <div class="h-80 animate-pulse rounded-2xl bg-slate-200" aria-busy="true"></div>
+       } @else if (!error()) {
+         <div class="md:col-span-2 lg:col-span-3">
+           <app-empty-state
+diff --git a/src/app/features/projects/components/form-dialog/form-dialog.html b/src/app/features/projects/components/form-dialog/form-dialog.html
+new file mode 100644
+index 0000000..a60f41e
+--- /dev/null
++++ b/src/app/features/projects/components/form-dialog/form-dialog.html
+@@ -0,0 +1,19 @@
++@if (projectDialog(); as d) {
++  <app-modal [title]="d.project ? 'Modifier le projet' : 'Nouveau projet'" (closed)="requestClose()">
++    <app-project-form
++      [project]="d.project"
++      [saving]="saving()"
++      (saved)="saveProject($event, d.project)"
++      (cancelled)="requestClose()" />
++  </app-modal>
++}
++
++@if (taskDialog(); as d) {
++  <app-modal [title]="d.task ? 'Modifier la tâche' : 'Nouvelle tâche'" (closed)="requestClose()">
++    <app-task-form
++      [task]="d.task"
++      [saving]="saving()"
++      (saved)="saveTask($event, d.projectId, d.task)"
++      (cancelled)="requestClose()" />
++  </app-modal>
++}
+diff --git a/src/app/features/projects/components/form-dialog/form-dialog.spec.ts b/src/app/features/projects/components/form-dialog/form-dialog.spec.ts
+new file mode 100644
+index 0000000..0598d4e
+--- /dev/null
++++ b/src/app/features/projects/components/form-dialog/form-dialog.spec.ts
+@@ -0,0 +1,103 @@
++import { provideHttpClient } from '@angular/common/http';
++import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
++import { ProjectService } from '../../../../core/services/project.service';
++import { Project } from '../../models/project.model';
++import { FormDialog } from './form-dialog';
++
++const PROJECT: Project = {
++  id: 1, name: 'Refonte', description: 'Description du projet', status: 'En cours',
++  tasks: [{ id: 1, title: 'Maquettes', priority: 'Haute', status: 'En attente', dueDate: '2099-01-01' }],
++  startDate: '2026-10-01', budget: 1000,
++};
++
++describe('FormDialog', () => {
++  let fixture: ComponentFixture<FormDialog>;
++  let dialog: FormDialogService;
++  let http: HttpTestingController;
++  let el: HTMLElement;
++
++  beforeEach(async () => {
++    localStorage.clear();
++    console.log = () => {};
++    await TestBed.configureTestingModule({
++      imports: [FormDialog],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
++    }).compileComponents();
++
++    http = TestBed.inject(HttpTestingController);
++    dialog = TestBed.inject(FormDialogService);
++    TestBed.inject(ProjectService).projects.set([PROJECT]);
++    fixture = TestBed.createComponent(FormDialog);
++    el = fixture.nativeElement as HTMLElement;
++    await fixture.whenStable();
++  });
++
++  afterEach(() => http.match(() => true));
++
++  it('renders nothing while no dialog is open', () => {
++    expect(el.querySelector('app-modal')).toBeNull();
++  });
++
++  it('opens the create-project form in a modal', async () => {
++    dialog.openProject();
++    await fixture.whenStable();
++    expect(el.querySelector('app-modal app-project-form')).toBeTruthy();
++    expect(el.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Nouveau projet');
++  });
++
++  it('opens the edit-project form prefilled', async () => {
++    dialog.openProject(PROJECT);
++    await fixture.whenStable();
++    expect(el.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Modifier le projet');
++    expect(el.querySelector<HTMLInputElement>('#pf-name')!.value).toBe('Refonte');
++  });
++
++  it('opens the task form in a modal', async () => {
++    dialog.openTask(1);
++    await fixture.whenStable();
++    expect(el.querySelector('app-modal app-task-form')).toBeTruthy();
++    expect(el.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Nouvelle tâche');
++  });
++
++  it('closes on Cancel (pristine form: no confirmation)', async () => {
++    dialog.openProject();
++    await fixture.whenStable();
++    Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Annuler'))!.click();
++    await fixture.whenStable();
++    expect(dialog.current()).toBeNull();
++    expect(el.querySelector('app-modal')).toBeNull();
++  });
++
++  it('keeps the modal open when the user refuses to discard unsaved changes', async () => {
++    dialog.openProject();
++    await fixture.whenStable();
++    const name = el.querySelector<HTMLInputElement>('#pf-name')!;
++    name.value = 'Nouveau';
++    name.dispatchEvent(new Event('input'));
++    await fixture.whenStable();
++
++    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
++    el.querySelector<HTMLButtonElement>('button[aria-label="Fermer"]')!.click();
++    await fixture.whenStable();
++    expect(confirmSpy).toHaveBeenCalled();
++    expect(dialog.current()).not.toBeNull();
++    confirmSpy.mockRestore();
++  });
++
++  it('saves an edited task, closes the modal and notifies listeners', async () => {
++    const saved = vi.fn();
++    dialog.saved.subscribe(saved);
++    dialog.openTask(1, PROJECT.tasks[0]);
++    await fixture.whenStable();
++
++    el.querySelector<HTMLFormElement>('app-task-form form')!.dispatchEvent(new Event('submit'));
++    const req = http.expectOne(r => r.method === 'PATCH' && r.url.endsWith('/projects/1'));
++    req.flush(PROJECT);
++    await fixture.whenStable();
++
++    expect(dialog.current()).toBeNull();
++    expect(saved).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/src/app/features/projects/components/form-dialog/form-dialog.ts b/src/app/features/projects/components/form-dialog/form-dialog.ts
+new file mode 100644
+index 0000000..139b473
+--- /dev/null
++++ b/src/app/features/projects/components/form-dialog/form-dialog.ts
+@@ -0,0 +1,87 @@
++import { Component, computed, inject, signal, viewChild } from '@angular/core';
++import { finalize } from 'rxjs';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
++import { NotificationService } from '../../../../core/services/notification.service';
++import { ProjectService } from '../../../../core/services/project.service';
++import { TaskService } from '../../../../core/services/task.service';
++import { httpErrorMessage } from '../../../../core/utils/http-error';
++import { Modal } from '../../../../shared/components/modal/modal';
++import { Project } from '../../models/project.model';
++import { Task } from '../../models/task.model';
++import { ProjectForm, ProjectFormValue } from '../project-form/project-form';
++import { TaskForm, TaskFormValue } from '../task-form/task-form';
++
++/**
++ * Affiche les formulaires projet / tâche dans une fenêtre modale et gère leur enregistrement.
++ * Monté une seule fois dans app.html ; ouvert via FormDialogService.
++ */
++@Component({
++  selector: 'app-form-dialog',
++  imports: [Modal, ProjectForm, TaskForm],
++  templateUrl: './form-dialog.html',
++})
++export class FormDialog {
++  private readonly dialog = inject(FormDialogService);
++  private readonly projectService = inject(ProjectService);
++  private readonly taskService = inject(TaskService);
++  private readonly notifications = inject(NotificationService);
++
++  protected readonly saving = signal(false);
++
++  protected readonly projectDialog = computed(() => {
++    const c = this.dialog.current();
++    return c?.kind === 'project' ? c : null;
++  });
++  protected readonly taskDialog = computed(() => {
++    const c = this.dialog.current();
++    return c?.kind === 'task' ? c : null;
++  });
++
++  private readonly projectForm = viewChild(ProjectForm);
++  private readonly taskForm = viewChild(TaskForm);
++
++  /** Fermeture demandée (✕, clic sur le fond, Échap, Annuler) : confirmation si le formulaire est modifié. */
++  protected requestClose(): void {
++    if (this.saving()) return;
++    const dirty = !!(this.projectForm()?.isDirty() || this.taskForm()?.isDirty());
++    if (
++      dirty &&
++      !confirm('Vous avez des modifications non enregistrées. Voulez-vous vraiment fermer ce formulaire ?')
++    ) {
++      return;
++    }
++    this.dialog.close();
++  }
++
++  protected saveProject(value: ProjectFormValue, project: Project | null): void {
++    this.saving.set(true);
++    const request$ = project
++      ? this.projectService.updateProject(project.id, value)
++      : this.projectService.addProject(value);
++
++    request$.pipe(finalize(() => this.saving.set(false))).subscribe({
++      next: saved => {
++        this.notifications.success(`Projet « ${saved.name} » ${project ? 'modifié' : 'ajouté'}.`);
++        this.dialog.close();
++        this.dialog.saved.next();
++      },
++      error: err => this.notifications.error(httpErrorMessage(err)),
++    });
++  }
++
++  protected saveTask(value: TaskFormValue, projectId: number, task: Task | null): void {
++    this.saving.set(true);
++    const request$ = task
++      ? this.taskService.updateTask(task.id, value)
++      : this.taskService.addTask(projectId, value);
++
++    request$.pipe(finalize(() => this.saving.set(false))).subscribe({
++      next: saved => {
++        this.notifications.success(`Tâche « ${saved.title} » ${task ? 'modifiée' : 'ajoutée'}.`);
++        this.dialog.close();
++        this.dialog.saved.next();
++      },
++      error: err => this.notifications.error(httpErrorMessage(err)),
++    });
++  }
++}
+diff --git a/src/app/features/projects/components/project-card/project-card.html b/src/app/features/projects/components/project-card/project-card.html
+index 9f0eea6..212a208 100644
+--- a/src/app/features/projects/components/project-card/project-card.html
++++ b/src/app/features/projects/components/project-card/project-card.html
+@@ -1,122 +1,165 @@
++<article
++  class="flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0"
++  [class]="expanded() ? 'shadow-lg ring-indigo-300' : 'shadow-sm ring-slate-200 hover:ring-indigo-200'">
++
++  <!-- Liseré de statut -->
++  <div class="h-1.5 shrink-0" [class]="accentClass(project().status)"></div>
++
++  <!-- ===== Résumé (toujours visible) : un clic sur cette zone déplie / replie les tâches ===== -->
++  <div class="flex cursor-pointer flex-col gap-4 p-6" (click)="toggleExpanded()">
++
++    <div class="flex items-start justify-between gap-3">
++      <div class="min-w-0">
++        <h2 class="truncate text-lg font-bold tracking-tight text-slate-900" [title]="project().name">
++          {{ project().name | uppercase }}
++        </h2>
++        <span
++          class="mt-1.5 inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-xs font-semibold"
++          [class]="statusClass(project().status)">
++          {{ project().status }}
++        </span>
++      </div>
+ 
+-<div class="bg-white shadow-md rounded-xl p-8 space-y-5 h-full min-h-[32rem] flex flex-col">
+-
+-  <div class="flex items-start justify-between gap-2">
+-    <h2 class="min-w-0 truncate text-xl font-bold text-gray-900" [title]="project().name">
+-      {{ project().name | uppercase }}
+-    </h2>
+-
+-    <div class="flex items-center gap-2 shrink-0">
+-      <span
+-        class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap"
+-        [class]="statusClass(project().status)">
+-        {{ project().status }}
+-      </span>
+-
+-      <button
+-        type="button"
+-        (click)="favorites.toggle(project().id)"
+-        class="text-2xl leading-none"
+-        [class]="favorites.isFavorite(project().id) ? 'text-yellow-500' : 'text-gray-300 hover:text-yellow-400'"
+-        [attr.aria-pressed]="favorites.isFavorite(project().id)"
+-        [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+-        {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
+-      </button>
++      <div class="flex shrink-0 items-center gap-1">
++        <button
++          type="button"
++          (click)="$event.stopPropagation(); favorites.toggle(project().id)"
++          class="rounded-full p-1.5 text-2xl leading-none transition-colors hover:bg-slate-100"
++          [class]="favorites.isFavorite(project().id) ? 'text-yellow-500' : 'text-slate-300 hover:text-yellow-400'"
++          [attr.aria-pressed]="favorites.isFavorite(project().id)"
++          [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
++          {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
++        </button>
++
++        <button
++          type="button"
++          (click)="$event.stopPropagation(); toggleExpanded()"
++          class="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
++          [attr.aria-expanded]="expanded()"
++          [attr.aria-controls]="'tasks-' + project().id"
++          [attr.aria-label]="expanded() ? 'Masquer les tâches' : 'Afficher les tâches'">
++          <svg
++            class="h-5 w-5 transition-transform duration-300 motion-reduce:transition-none"
++            [class.rotate-180]="expanded()"
++            viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
++            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
++            <path d="m5 7.5 5 5 5-5" />
++          </svg>
++        </button>
++      </div>
+     </div>
+-  </div>
+-
+-  <p class="text-sm text-gray-600 line-clamp-2 min-h-10">
+-    {{ project().description }}
+-  </p>
+ 
+-  <!-- Bloc d'indicateurs : toujours les mêmes lignes pour aligner toutes les cartes -->
+-  <div class="text-sm text-gray-700 space-y-1">
+-
+-    <p>Début : {{ project().startDate | date:'dd MMMM y' }}</p>
+-    <p>Budget : {{ project().budget | currency:'TND':'code':'1.2-2' }}</p>
+-    <p>Tâches terminées : {{ completedCount() }} / {{ project().tasks.length }}</p>
+-    <p>Réalisation : {{ completionRate() | percent:'1.0-0' }}</p>
+-    <p>Coût moyen / tâche : {{ averageCost() | number:'1.0-0' }}</p>
++    <p class="line-clamp-2 min-h-10 text-sm text-slate-600">
++      {{ project().description }}
++    </p>
+ 
+-    <div class="w-full bg-gray-200 rounded-full h-2">
+-      <div
+-        class="h-2 rounded-full"
+-        [ngStyle]="{
+-          'width': (completionRate() * 100) + '%',
+-          'background-color': barColor
+-        }">
++    <!-- Indicateurs : toujours les mêmes blocs pour aligner toutes les cartes -->
++    <dl class="grid grid-cols-2 gap-3 text-sm">
++      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
++        <dt class="text-xs text-slate-500">Début</dt>
++        <dd class="font-semibold text-slate-800">{{ project().startDate | date:'dd MMM y' }}</dd>
++      </div>
++      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
++        <dt class="text-xs text-slate-500">Budget</dt>
++        <dd class="truncate font-semibold text-slate-800">{{ project().budget | currency:'TND':'code':'1.2-2' }}</dd>
++      </div>
++      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
++        <dt class="text-xs text-slate-500">Tâches terminées</dt>
++        <dd class="font-semibold text-slate-800">{{ completedCount() }} / {{ project().tasks.length }}</dd>
++      </div>
++      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
++        <dt class="text-xs text-slate-500">Coût moyen / tâche</dt>
++        <dd class="font-semibold text-slate-800">{{ averageCost() | number:'1.0-0' }}</dd>
++      </div>
++    </dl>
++
++    <div>
++      <div class="mb-1.5 flex items-center justify-between text-xs">
++        @if (project().tasks.length === 0) {
++          <span class="italic text-slate-500">Aucune tâche pour le moment</span>
++        } @else if (completionRate() === 1) {
++          <span class="font-semibold text-green-700">Projet terminé</span>
++        } @else if (completionRate() > 0) {
++          <span class="font-semibold text-blue-700">En progression</span>
++        } @else {
++          <span class="font-semibold text-slate-600">Pas encore démarré</span>
++        }
++        <span class="font-semibold text-slate-700">Réalisation : {{ completionRate() | percent:'1.0-0' }}</span>
++      </div>
++      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
++        <div
++          class="h-full rounded-full transition-all duration-700 ease-out motion-reduce:transition-none"
++          [style.width.%]="completionRate() * 100"
++          [style.background-color]="barColor">
++        </div>
+       </div>
+     </div>
+ 
+-    @if (project().tasks.length === 0) {
+-      <p class="italic">Aucune tâche pour le moment</p>
+-    } @else if (completionRate() === 1) {
+-      <p class="font-semibold text-green-700">Projet terminé</p>
+-    } @else if (completionRate() > 0) {
+-      <p class="font-semibold text-blue-700">En progression</p>
+-    } @else {
+-      <p class="font-semibold text-gray-600">Pas encore démarré</p>
+-    }
+-
+-    <p class="text-xs text-gray-500">
+-      @for (item of priorityCounts() | keyvalue; track item.key) {
+-        {{ item.key }} : {{ item.value }}@if (!$last) { · }
++    <div class="flex flex-wrap gap-1.5 text-xs">
++      @for (p of priorities; track p) {
++        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
++          <span class="h-1.5 w-1.5 rounded-full" [class]="priorityDot(p)"></span>
++          {{ p }} : {{ priorityCounts()[p] }}
++        </span>
+       }
+-    </p>
+-
+-  </div>
+-
+-  <!-- flex-col : le lien « Voir toutes les tâches » est collé en bas pour être aligné d'une carte à l'autre -->
+-  <div class="flex flex-1 flex-col">
+-    <div class="mb-3 flex items-center justify-between gap-2">
+-      <h3 class="text-sm font-semibold text-gray-700">Tâches</h3>
+-      <a
+-        [routerLink]="['/projects', project().id, 'tasks', 'new']"
+-        class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
+-        + Ajouter une tâche
+-      </a>
+     </div>
++  </div>
+ 
+-    <app-task-list
+-      [tasks]="showAllTasks()
+-        ? project().tasks
+-        : (project().tasks | slice:0:3)"
+-      [projectId]="project().id"
+-      [showAssignee]="true"
+-      (taskStatusChange)="onTaskStatusChange($event)"
+-    />
+-
+-    @if (project().tasks.length > 3) {
+-      <button
+-        type="button"
+-        (click)="toggleTasks()"
+-        class="mt-auto self-start pt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+-        @if (showAllTasks()) {
+-          Voir moins ▲
+-        } @else {
+-          Voir toutes les tâches ({{ project().tasks.length }}) ▼
++  <!--
++    ===== Tâches (dépliable) =====
++    Animation de hauteur via grid-template-rows 0fr → 1fr. `flex-1` : la zone s'étire avec la carte,
++    donc deux cartes dépliées d'une même ligne restent alignées (« Voir plus » et pied de carte en bas).
++  -->
++  <div
++    [id]="'tasks-' + project().id"
++    class="grid flex-1 transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
++    [class]="expanded() ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
++    [attr.inert]="expanded() ? null : ''">
++    <div class="min-h-0 overflow-hidden">
++      <div class="flex h-full flex-col border-t border-slate-100 px-6 pb-5 pt-4">
++        <div class="mb-3 flex items-center justify-between gap-2">
++          <h3 class="text-sm font-semibold text-slate-700">Tâches ({{ project().tasks.length }})</h3>
++          <button type="button" (click)="addTask()" class="btn-secondary btn-sm">
++            + Ajouter une tâche
++          </button>
++        </div>
++
++        <app-task-list
++          [tasks]="showAllTasks()
++            ? project().tasks
++            : (project().tasks | slice:0:3)"
++          [projectId]="project().id"
++          [showAssignee]="true"
++          (taskStatusChange)="onTaskStatusChange($event)"
++        />
++
++        @if (project().tasks.length > 3) {
++          <button
++            type="button"
++            (click)="toggleTasks()"
++            class="mt-auto self-start pt-3 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800">
++            @if (showAllTasks()) {
++              Voir moins ▲
++            } @else {
++              Voir toutes les tâches ({{ project().tasks.length }}) ▼
++            }
++          </button>
+         }
+-      </button>
+-    }
++      </div>
++    </div>
+   </div>
+ 
+-  <div class="mt-auto space-y-2">
+-    <a
+-      [routerLink]="['/projects', project().id]"
+-      class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-medium py-3 rounded-lg transition-colors">
++  <!-- ===== Actions (toujours visibles, collées en bas pour s'aligner d'une carte à l'autre) ===== -->
++  <div class="mt-auto flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
++    <a [routerLink]="['/projects', project().id]" class="btn-primary flex-1">
+       Voir le détail
+     </a>
+-
+-    <div class="grid grid-cols-2 gap-2">
+-      <a [routerLink]="['/projects', project().id, 'edit']"
+-        class="border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-center text-sm font-medium py-2 rounded-lg transition-colors">
+-        Modifier
+-      </a>
+-      <button type="button" (click)="deleteRequested.emit(project())"
+-        class="border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-medium py-2 rounded-lg transition-colors">
+-        Supprimer
+-      </button>
+-    </div>
++    <button type="button" (click)="editProject()" class="btn-secondary">
++      Modifier
++    </button>
++    <button type="button" (click)="deleteRequested.emit(project())" class="btn-danger">
++      Supprimer
++    </button>
+   </div>
+ 
+-</div>
++</article>
+diff --git a/src/app/features/projects/components/project-card/project-card.spec.ts b/src/app/features/projects/components/project-card/project-card.spec.ts
+index 2ef1d3d..87c6e57 100644
+--- a/src/app/features/projects/components/project-card/project-card.spec.ts
++++ b/src/app/features/projects/components/project-card/project-card.spec.ts
+@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
+ import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { provideRouter } from '@angular/router';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { ProjectCard } from './project-card';
+ import { Project } from '../../models/project.model';
+ 
+@@ -34,13 +35,52 @@ describe('ProjectCard', () => {
+     expect(fixture.componentInstance).toBeTruthy();
+   });
+ 
+-  it('links to the detail, edit and new-task routes', () => {
++  it('links to the project detail page', () => {
+     const hrefs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map(a =>
+       a.getAttribute('href'),
+     );
+     expect(hrefs).toContain('/projects/1');
+-    expect(hrefs).toContain('/projects/1/edit');
+-    expect(hrefs).toContain('/projects/1/tasks/new');
++  });
++
++  it('opens the project and task forms as pop-ups instead of navigating', () => {
++    const dialog = TestBed.inject(FormDialogService);
++    const el = fixture.nativeElement as HTMLElement;
++    const hrefs = Array.from(el.querySelectorAll('a')).map(a => a.getAttribute('href'));
++    expect(hrefs.some(h => h?.includes('edit') || h?.includes('new'))).toBe(false);
++
++    const button = (label: string) =>
++      Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes(label))!;
++
++    button('Modifier').click();
++    expect(dialog.current()).toEqual({ kind: 'project', project: PROJECT });
++
++    button('Ajouter une tâche').click();
++    expect(dialog.current()).toEqual({ kind: 'task', projectId: 1, task: null });
++  });
++
++  it('is collapsed by default and expands its tasks when the summary is clicked', async () => {
++    const el = fixture.nativeElement as HTMLElement;
++    const tasks = el.querySelector<HTMLElement>('#tasks-1')!;
++    const chevron = el.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
++
++    expect(tasks.hasAttribute('inert')).toBe(true);
++    expect(chevron.getAttribute('aria-expanded')).toBe('false');
++
++    el.querySelector<HTMLElement>('h2')!.click(); // clic dans la zone résumé
++    await fixture.whenStable();
++    expect(tasks.hasAttribute('inert')).toBe(false);
++    expect(chevron.getAttribute('aria-expanded')).toBe('true');
++
++    chevron.click(); // le chevron ne doit basculer qu'une seule fois
++    await fixture.whenStable();
++    expect(chevron.getAttribute('aria-expanded')).toBe('false');
++  });
++
++  it('does not toggle when the favorite star is clicked', async () => {
++    const el = fixture.nativeElement as HTMLElement;
++    el.querySelector<HTMLButtonElement>('button[aria-pressed]')!.click();
++    await fixture.whenStable();
++    expect(el.querySelector('button[aria-expanded]')!.getAttribute('aria-expanded')).toBe('false');
+   });
+ 
+   it('toggles the favorite star', async () => {
+diff --git a/src/app/features/projects/components/project-card/project-card.ts b/src/app/features/projects/components/project-card/project-card.ts
+index cfcb3c7..00a6506 100644
+--- a/src/app/features/projects/components/project-card/project-card.ts
++++ b/src/app/features/projects/components/project-card/project-card.ts
+@@ -1,36 +1,53 @@
+ import { Component, computed, inject, input, output, signal } from '@angular/core';
+ import {
+-  CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle,
+-  PercentPipe, UpperCasePipe, SlicePipe,
++  CurrencyPipe, DatePipe, DecimalPipe, PercentPipe, UpperCasePipe, SlicePipe,
+ } from '@angular/common';
+ import { RouterLink } from '@angular/router';
+ import { Project } from '../../models/project.model';
+-import { TaskStatus, TaskStatusChange } from '../../models/task.model';
++import { TaskPriority, TaskStatus, TaskStatusChange } from '../../models/task.model';
+ import { TaskList } from '../task-list/task-list';
+ import { FavoritesService } from '../../../../core/services/favorites.service';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ 
+ @Component({
+   selector: 'app-project-card',
+   imports: [
+-    RouterLink, TaskList, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
+-    PercentPipe, DecimalPipe, KeyValuePipe, SlicePipe
++    RouterLink, TaskList, UpperCasePipe, DatePipe, CurrencyPipe,
++    PercentPipe, DecimalPipe, SlicePipe,
+   ],
+   templateUrl: './project-card.html',
+   host: { class: 'block' },
+ })
+ export class ProjectCard {
+   protected readonly favorites = inject(FavoritesService);
++  private readonly dialog = inject(FormDialogService);
+ 
+   project = input.required<Project>();
+   taskStatusChange = output<TaskStatusChange>();
+   deleteRequested = output<Project>();
+ 
++  /** Carte dépliée : affiche la section « Tâches » sous le résumé. */
++  expanded = signal(false);
+   showAllTasks = signal(false);
+ 
++  readonly priorities: TaskPriority[] = ['Haute', 'Moyenne', 'Basse'];
++
++  toggleExpanded(): void {
++    this.expanded.update(value => !value);
++  }
++
+   toggleTasks(): void {
+     this.showAllTasks.update(value => !value);
+   }
+ 
++  editProject(): void {
++    this.dialog.openProject(this.project());
++  }
++
++  addTask(): void {
++    this.dialog.openTask(this.project().id);
++  }
++
+   // Adds the projectId then forwards upward
+   onTaskStatusChange(event: { taskId: number; status: TaskStatus }): void {
+     this.taskStatusChange.emit({
+@@ -49,6 +66,25 @@ export class ProjectCard {
+     return map[status];
+   }
+ 
++  /** Liseré coloré en haut de la carte, selon le statut. */
++  accentClass(status: Project['status']): string {
++    const map: Record<Project['status'], string> = {
++      'En attente': 'bg-linear-to-r from-amber-300 to-amber-500',
++      'En cours': 'bg-linear-to-r from-sky-400 to-indigo-500',
++      'Terminé': 'bg-linear-to-r from-emerald-400 to-green-500',
++    };
++    return map[status];
++  }
++
++  priorityDot(priority: TaskPriority): string {
++    const map: Record<TaskPriority, string> = {
++      Haute: 'bg-red-500',
++      Moyenne: 'bg-orange-400',
++      Basse: 'bg-slate-400',
++    };
++    return map[priority];
++  }
++
+   completedCount = computed(
+     () => this.project().tasks.filter(t => t.status === 'Terminé').length
+   );
+diff --git a/src/app/features/projects/components/project-create/project-create.html b/src/app/features/projects/components/project-create/project-create.html
+deleted file mode 100644
+index df3194f..0000000
+--- a/src/app/features/projects/components/project-create/project-create.html
++++ /dev/null
+@@ -1,9 +0,0 @@
+-<div class="max-w-2xl mx-auto p-6">
+-  <div class="bg-white shadow-md rounded-xl p-8">
+-    <h2 class="mb-6 text-2xl font-bold text-gray-900">Nouveau projet</h2>
+-    <app-project-form
+-      [saving]="saving()"
+-      (saved)="onSaved($event)"
+-      (cancelled)="onCancelled()" />
+-  </div>
+-</div>
+diff --git a/src/app/features/projects/components/project-create/project-create.ts b/src/app/features/projects/components/project-create/project-create.ts
+deleted file mode 100644
+index 867fdc2..0000000
+--- a/src/app/features/projects/components/project-create/project-create.ts
++++ /dev/null
+@@ -1,54 +0,0 @@
+-import { Component, inject, signal, viewChild } from '@angular/core';
+-import { Router } from '@angular/router';
+-import { finalize } from 'rxjs';
+-import { HasUnsavedChanges } from '../../../../core/guards/unsaved-changes.guard';
+-import { NotificationService } from '../../../../core/services/notification.service';
+-import { ProjectService } from '../../../../core/services/project.service';
+-import { httpErrorMessage } from '../../../../core/utils/http-error';
+-import { ProjectForm, ProjectFormValue } from '../project-form/project-form';
+-
+-/** Page /projects/new : ProjectForm en mode création. */
+-@Component({
+-  selector: 'app-project-create',
+-  imports: [ProjectForm],
+-  templateUrl: './project-create.html',
+-})
+-export class ProjectCreate implements HasUnsavedChanges {
+-  private readonly projectService = inject(ProjectService);
+-  private readonly notifications = inject(NotificationService);
+-  private readonly router = inject(Router);
+-
+-  protected readonly saving = signal(false);
+-  private readonly form = viewChild(ProjectForm);
+-  /** Évite la demande de confirmation après un enregistrement réussi. */
+-  private done = false;
+-
+-  constructor() {
+-    // L'id du nouveau projet est calculé à partir de la liste partagée.
+-    this.projectService.loadProjects();
+-  }
+-
+-  hasUnsavedChanges(): boolean {
+-    return !this.done && !!this.form()?.isDirty();
+-  }
+-
+-  protected onSaved(value: ProjectFormValue): void {
+-    this.saving.set(true);
+-    this.projectService
+-      .addProject(value)
+-      .pipe(finalize(() => this.saving.set(false)))
+-      .subscribe({
+-        next: project => {
+-          this.done = true;
+-          this.form()?.reset();
+-          this.notifications.success(`Projet « ${project.name} » ajouté.`);
+-          this.router.navigate(['/projects']);
+-        },
+-        error: err => this.notifications.error(httpErrorMessage(err)),
+-      });
+-  }
+-
+-  protected onCancelled(): void {
+-    this.router.navigate(['/projects']);
+-  }
+-}
+diff --git a/src/app/features/projects/components/project-details/project-details.html b/src/app/features/projects/components/project-details/project-details.html
+index dcfa175..ebd2b38 100644
+--- a/src/app/features/projects/components/project-details/project-details.html
++++ b/src/app/features/projects/components/project-details/project-details.html
+@@ -40,7 +40,7 @@
+     </div>
+ 
+     <div class="flex gap-2 pt-2">
+-      <a [routerLink]="['/projects', project().id, 'edit']" class="btn-secondary">Modifier le projet</a>
++      <button type="button" (click)="editProject()" class="btn-secondary">Modifier le projet</button>
+     </div>
+   </section>
+ 
+@@ -48,9 +48,9 @@
+   <section class="bg-white shadow-md rounded-xl p-8 space-y-4">
+     <div class="flex items-center justify-between gap-2">
+       <h3 class="text-lg font-bold text-gray-900">Tâches</h3>
+-      <a [routerLink]="['/projects', project().id, 'tasks', 'new']" class="btn-primary btn-sm">
++      <button type="button" (click)="addTask()" class="btn-primary btn-sm">
+         + Ajouter une tâche
+-      </a>
++      </button>
+     </div>
+ 
+     <app-task-list
+@@ -60,9 +60,6 @@
+       (taskStatusChange)="onTaskStatusChange($event)" />
+   </section>
+ 
+-  <!-- Routes enfants : tasks/new (TaskCreate) et tasks/:taskId/edit (TaskEdit) -->
+-  <router-outlet />
+-
+   <!-- Commentaires -->
+   <section class="bg-white shadow-md rounded-xl p-8 space-y-4">
+     <h3 class="text-lg font-bold text-gray-900">Commentaires</h3>
+diff --git a/src/app/features/projects/components/project-details/project-details.ts b/src/app/features/projects/components/project-details/project-details.ts
+index 33595e6..e437ce8 100644
+--- a/src/app/features/projects/components/project-details/project-details.ts
++++ b/src/app/features/projects/components/project-details/project-details.ts
+@@ -1,6 +1,8 @@
+ import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
+ import { Component, computed, inject, input, signal } from '@angular/core';
+-import { Router, RouterLink, RouterOutlet } from '@angular/router';
++import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
++import { Router, RouterLink } from '@angular/router';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { NotificationService } from '../../../../core/services/notification.service';
+ import { ProjectService } from '../../../../core/services/project.service';
+ import { TaskService } from '../../../../core/services/task.service';
+@@ -13,13 +15,13 @@ import { TaskList } from '../task-list/task-list';
+ 
+ /**
+  * Page /projects/:id. Le projet est fourni par `projectResolver` (input `project`) :
+- * le composant ne charge rien lui-même. Les formulaires de tâche (routes enfants)
+- * s'affichent dans le second <router-outlet />.
++ * le composant ne charge rien lui-même. Les formulaires projet / tâche s'ouvrent en pop-up
++ * (FormDialogService) ; après un enregistrement, la route est rechargée pour relancer le resolver.
+  */
+ @Component({
+   selector: 'app-project-details',
+   imports: [
+-    RouterLink, RouterOutlet, TaskList, CommentForm,
++    RouterLink, TaskList, CommentForm,
+     DatePipe, CurrencyPipe, PercentPipe,
+   ],
+   templateUrl: './project-details.html',
+@@ -29,6 +31,7 @@ export class ProjectDetails {
+   private readonly taskService = inject(TaskService);
+   private readonly notifications = inject(NotificationService);
+   private readonly router = inject(Router);
++  private readonly dialog = inject(FormDialogService);
+ 
+   /** Projet résolu avant l'affichage de la route (resolve: { project: projectResolver }). */
+   readonly project = input.required<Project>();
+@@ -47,6 +50,21 @@ export class ProjectDetails {
+   constructor() {
+     // Les formulaires de tâche s'appuient sur la liste partagée des projets.
+     this.projectService.loadProjects();
++
++    // Un formulaire pop-up vient d'enregistrer : relance le resolver pour rafraîchir `project`.
++    this.dialog.saved.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
++  }
++
++  protected editProject(): void {
++    this.dialog.openProject(this.project());
++  }
++
++  protected addTask(): void {
++    this.dialog.openTask(this.project().id);
++  }
++
++  private reload(): void {
++    this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
+   }
+ 
+   protected statusClass(status: Project['status']): string {
+@@ -61,7 +79,7 @@ export class ProjectDetails {
+   protected onTaskStatusChange({ taskId, status }: Pick<TaskStatusChange, 'taskId' | 'status'>): void {
+     this.taskService.updateTask(taskId, { status }).subscribe({
+       // Relance les resolvers (runGuardsAndResolvers: 'always') pour rafraîchir `project`.
+-      next: () => this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' }),
++      next: () => this.reload(),
+       error: err => this.notifications.error(httpErrorMessage(err)),
+     });
+   }
+diff --git a/src/app/features/projects/components/project-edit/project-edit.html b/src/app/features/projects/components/project-edit/project-edit.html
+deleted file mode 100644
+index dc21e37..0000000
+--- a/src/app/features/projects/components/project-edit/project-edit.html
++++ /dev/null
+@@ -1,18 +0,0 @@
+-<div class="max-w-2xl mx-auto p-6">
+-  @if (project(); as p) {
+-    <div class="bg-white shadow-md rounded-xl p-8">
+-      <h2 class="mb-6 text-2xl font-bold text-gray-900">Modifier le projet</h2>
+-      <app-project-form
+-        [project]="p"
+-        [saving]="saving()"
+-        (saved)="onSaved($event)"
+-        (cancelled)="onCancelled()" />
+-    </div>
+-  } @else if (project() === undefined) {
+-    <app-empty-state icon="🔎" title="Projet introuvable" message="Ce projet n'existe pas ou a été supprimé.">
+-      <a routerLink="/projects" class="btn-primary">← Retour aux projets</a>
+-    </app-empty-state>
+-  } @else {
+-    <div class="h-96 animate-pulse rounded-xl bg-gray-200" aria-busy="true" aria-label="Chargement du projet"></div>
+-  }
+-</div>
+diff --git a/src/app/features/projects/components/project-edit/project-edit.ts b/src/app/features/projects/components/project-edit/project-edit.ts
+deleted file mode 100644
+index 37c4e13..0000000
+--- a/src/app/features/projects/components/project-edit/project-edit.ts
++++ /dev/null
+@@ -1,64 +0,0 @@
+-import { Component, inject, input, signal, viewChild } from '@angular/core';
+-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+-import { Router, RouterLink } from '@angular/router';
+-import { finalize, startWith, switchMap } from 'rxjs';
+-import { HasUnsavedChanges } from '../../../../core/guards/unsaved-changes.guard';
+-import { NotificationService } from '../../../../core/services/notification.service';
+-import { ProjectService } from '../../../../core/services/project.service';
+-import { httpErrorMessage } from '../../../../core/utils/http-error';
+-import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+-import { ProjectForm, ProjectFormValue } from '../project-form/project-form';
+-
+-/** Page /projects/:id/edit : ProjectForm en mode modification. */
+-@Component({
+-  selector: 'app-project-edit',
+-  imports: [ProjectForm, EmptyState, RouterLink],
+-  templateUrl: './project-edit.html',
+-})
+-export class ProjectEdit implements HasUnsavedChanges {
+-  private readonly projectService = inject(ProjectService);
+-  private readonly notifications = inject(NotificationService);
+-  private readonly router = inject(Router);
+-
+-  /** Paramètre de route :id (withComponentInputBinding). */
+-  readonly id = input.required<string>();
+-
+-  /** null = chargement en cours, undefined = projet introuvable. */
+-  protected readonly project = toSignal(
+-    toObservable(this.id).pipe(
+-      switchMap(id => this.projectService.getProjectById(Number(id)).pipe(startWith(null))),
+-    ),
+-    { initialValue: null },
+-  );
+-
+-  protected readonly saving = signal(false);
+-  private readonly form = viewChild(ProjectForm);
+-  private done = false;
+-
+-  hasUnsavedChanges(): boolean {
+-    return !this.done && !!this.form()?.isDirty();
+-  }
+-
+-  protected onSaved(value: ProjectFormValue): void {
+-    const project = this.project();
+-    if (!project) return;
+-
+-    this.saving.set(true);
+-    this.projectService
+-      .updateProject(project.id, value)
+-      .pipe(finalize(() => this.saving.set(false)))
+-      .subscribe({
+-        next: updated => {
+-          this.done = true;
+-          this.form()?.reset();
+-          this.notifications.success(`Projet « ${updated.name} » modifié.`);
+-          this.router.navigate(['/projects', project.id]);
+-        },
+-        error: err => this.notifications.error(httpErrorMessage(err)),
+-      });
+-  }
+-
+-  protected onCancelled(): void {
+-    this.router.navigate(['/projects', this.id()]);
+-  }
+-}
+diff --git a/src/app/features/projects/components/project-list/project-list.html b/src/app/features/projects/components/project-list/project-list.html
+index 1ab9b41..c1d9e3a 100644
+--- a/src/app/features/projects/components/project-list/project-list.html
++++ b/src/app/features/projects/components/project-list/project-list.html
+@@ -1,5 +1,14 @@
+ <div class="max-w-7xl mx-auto p-6 space-y-6">
+ 
++  <!-- Titre -->
++  <div>
++    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Projets</h2>
++    <p class="mt-1 text-sm text-slate-500">
++      {{ filteredProjects().length }} projet{{ filteredProjects().length > 1 ? 's' : '' }}
++      · Cliquez sur une carte pour afficher ses tâches.
++    </p>
++  </div>
++
+   <!-- Barre d'outils -->
+   <div class="flex flex-col gap-3 lg:flex-row">
+     <input
+@@ -8,13 +17,13 @@
+       aria-label="Rechercher un projet"
+       [ngModel]="searchTerm()"
+       (ngModelChange)="setSearch($event)"
+-      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
++      class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500" />
+ 
+     <select
+       aria-label="Filtrer par statut"
+       [ngModel]="statusFilter()"
+       (ngModelChange)="setStatus($event)"
+-      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:w-52">
++      class="rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500 lg:w-52">
+       <option value="all">Tous les statuts</option>
+       @for (s of statuses; track s) {
+         <option [value]="s">{{ s }}</option>
+@@ -25,18 +34,19 @@
+       type="button"
+       (click)="toggleFavorites()"
+       [attr.aria-pressed]="favoritesOnly()"
+-      class="border rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
++      class="rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap shadow-sm transition-colors"
+       [class]="favoritesOnly()
+         ? 'border-yellow-400 bg-yellow-50 text-yellow-800'
+-        : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'">
++        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
+       {{ favoritesOnly() ? '★' : '☆' }} Favoris
+     </button>
+ 
+-    <a
+-      routerLink="/projects/new"
+-      class="bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-medium px-5 py-2 rounded-lg whitespace-nowrap transition-colors">
++    <button
++      type="button"
++      (click)="openCreateDialog()"
++      class="btn-primary whitespace-nowrap rounded-xl px-5 shadow-sm">
+       + Nouveau projet
+-    </a>
++    </button>
+   </div>
+ 
+   <!-- Erreur de chargement -->
+@@ -54,11 +64,11 @@
+   @if (loading() && projects().length === 0) {
+     <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Chargement des projets">
+       @for (i of [1, 2, 3]; track i) {
+-        <div class="h-[32rem] animate-pulse rounded-xl bg-gray-200"></div>
++        <div class="h-80 animate-pulse rounded-2xl bg-slate-200"></div>
+       }
+     </div>
+   } @else {
+-    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
++    <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+       @for (project of pagedProjects(); track project.id) {
+         <app-project-card
+           [project]="project"
+diff --git a/src/app/features/projects/components/project-list/project-list.spec.ts b/src/app/features/projects/components/project-list/project-list.spec.ts
+index 9c14261..61cbe39 100644
+--- a/src/app/features/projects/components/project-list/project-list.spec.ts
++++ b/src/app/features/projects/components/project-list/project-list.spec.ts
+@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
+ import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { provideRouter } from '@angular/router';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { ProjectList } from './project-list';
+ 
+ describe('ProjectList', () => {
+@@ -21,10 +22,13 @@ describe('ProjectList', () => {
+     expect(fixture.componentInstance).toBeTruthy();
+   });
+ 
+-  it('points « Nouveau projet » to /projects/new', () => {
++  it('opens the « Nouveau projet » form as a pop-up instead of navigating', () => {
+     const el = fixture.nativeElement as HTMLElement;
+-    const link = Array.from(el.querySelectorAll('a')).find(a => a.textContent?.includes('Nouveau projet'))!;
+-    expect(link.getAttribute('href')).toBe('/projects/new');
++    expect(Array.from(el.querySelectorAll('a')).some(a => a.textContent?.includes('Nouveau projet'))).toBe(false);
++
++    const button = Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Nouveau projet'))!;
++    button.click();
++    expect(TestBed.inject(FormDialogService).current()).toEqual({ kind: 'project', project: null });
+   });
+ 
+   it('initialises the search term from the q query param', async () => {
+diff --git a/src/app/features/projects/components/project-list/project-list.ts b/src/app/features/projects/components/project-list/project-list.ts
+index 548db7b..398606e 100644
+--- a/src/app/features/projects/components/project-list/project-list.ts
++++ b/src/app/features/projects/components/project-list/project-list.ts
+@@ -1,10 +1,11 @@
+ import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+ import { FormsModule } from '@angular/forms';
+-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
++import { ActivatedRoute, Router } from '@angular/router';
+ import { Project, ProjectStatus } from '../../models/project.model';
+ import { TaskStatusChange } from '../../models/task.model';
+ import { ProjectService } from '../../../../core/services/project.service';
+ import { TaskService } from '../../../../core/services/task.service';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { FavoritesService } from '../../../../core/services/favorites.service';
+ import { NotificationService } from '../../../../core/services/notification.service';
+ import { httpErrorMessage } from '../../../../core/utils/http-error';
+@@ -14,7 +15,7 @@ import { ProjectCard } from '../project-card/project-card';
+ 
+ @Component({
+   selector: 'app-project-list',
+-  imports: [FormsModule, RouterLink, ProjectCard, Pagination, EmptyState],
++  imports: [FormsModule, ProjectCard, Pagination, EmptyState],
+   templateUrl: './project-list.html',
+ })
+ export class ProjectList {
+@@ -22,6 +23,7 @@ export class ProjectList {
+   private readonly taskService = inject(TaskService);
+   private readonly notifications = inject(NotificationService);
+   private readonly favorites = inject(FavoritesService);
++  private readonly dialog = inject(FormDialogService);
+   private readonly router = inject(Router);
+   private readonly route = inject(ActivatedRoute);
+ 
+@@ -101,6 +103,11 @@ export class ProjectList {
+     this.requestedPage.set(page);
+   }
+ 
++  /** Ouvre le formulaire de création de projet en pop-up. */
++  protected openCreateDialog(): void {
++    this.dialog.openProject();
++  }
++
+   protected retry(): void {
+     this.projectService.loadProjects(true);
+   }
+diff --git a/src/app/features/projects/components/task-create/task-create.html b/src/app/features/projects/components/task-create/task-create.html
+deleted file mode 100644
+index b2bc481..0000000
+--- a/src/app/features/projects/components/task-create/task-create.html
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<section class="bg-white shadow-md rounded-xl p-8">
+-  <h3 class="mb-6 text-lg font-bold text-gray-900">Nouvelle tâche</h3>
+-  <app-task-form
+-    [saving]="saving()"
+-    (saved)="onSaved($event)"
+-    (cancelled)="backToProject()" />
+-</section>
+diff --git a/src/app/features/projects/components/task-create/task-create.ts b/src/app/features/projects/components/task-create/task-create.ts
+deleted file mode 100644
+index 191e338..0000000
+--- a/src/app/features/projects/components/task-create/task-create.ts
++++ /dev/null
+@@ -1,50 +0,0 @@
+-import { Component, inject, input, signal, viewChild } from '@angular/core';
+-import { Router } from '@angular/router';
+-import { finalize } from 'rxjs';
+-import { NotificationService } from '../../../../core/services/notification.service';
+-import { ProjectService } from '../../../../core/services/project.service';
+-import { TaskService } from '../../../../core/services/task.service';
+-import { httpErrorMessage } from '../../../../core/utils/http-error';
+-import { TaskForm, TaskFormValue } from '../task-form/task-form';
+-
+-/** Route enfant projects/:id/tasks/new : TaskForm en mode création, sous le détail du projet. */
+-@Component({
+-  selector: 'app-task-create',
+-  imports: [TaskForm],
+-  templateUrl: './task-create.html',
+-})
+-export class TaskCreate {
+-  private readonly taskService = inject(TaskService);
+-  private readonly notifications = inject(NotificationService);
+-  private readonly router = inject(Router);
+-
+-  /** Id du projet : hérité de la route parente (paramsInheritanceStrategy: 'always'). */
+-  readonly id = input.required<string>();
+-
+-  protected readonly saving = signal(false);
+-  private readonly form = viewChild(TaskForm);
+-
+-  constructor() {
+-    // TaskService s'appuie sur la liste partagée des projets.
+-    inject(ProjectService).loadProjects();
+-  }
+-
+-  protected onSaved(value: TaskFormValue): void {
+-    this.saving.set(true);
+-    this.taskService
+-      .addTask(Number(this.id()), value)
+-      .pipe(finalize(() => this.saving.set(false)))
+-      .subscribe({
+-        next: task => {
+-          this.form()?.reset();
+-          this.notifications.success(`Tâche « ${task.title} » ajoutée.`);
+-          this.backToProject();
+-        },
+-        error: err => this.notifications.error(httpErrorMessage(err)),
+-      });
+-  }
+-
+-  protected backToProject(): void {
+-    this.router.navigate(['/projects', this.id()]);
+-  }
+-}
+diff --git a/src/app/features/projects/components/task-edit/task-edit.html b/src/app/features/projects/components/task-edit/task-edit.html
+deleted file mode 100644
+index 4992059..0000000
+--- a/src/app/features/projects/components/task-edit/task-edit.html
++++ /dev/null
+@@ -1,16 +0,0 @@
+-<section class="bg-white shadow-md rounded-xl p-8">
+-  <h3 class="mb-6 text-lg font-bold text-gray-900">Modifier la tâche</h3>
+-
+-  @if (task(); as t) {
+-    <app-task-form
+-      [task]="t"
+-      [saving]="saving()"
+-      (saved)="onSaved($event)"
+-      (cancelled)="backToProject()" />
+-  } @else if (loading()) {
+-    <div class="h-48 animate-pulse rounded-lg bg-gray-200" aria-busy="true"></div>
+-  } @else {
+-    <p class="text-sm text-gray-600" role="alert">Tâche introuvable.</p>
+-    <button type="button" class="btn-secondary mt-3" (click)="backToProject()">Retour au projet</button>
+-  }
+-</section>
+diff --git a/src/app/features/projects/components/task-edit/task-edit.ts b/src/app/features/projects/components/task-edit/task-edit.ts
+deleted file mode 100644
+index 21af87e..0000000
+--- a/src/app/features/projects/components/task-edit/task-edit.ts
++++ /dev/null
+@@ -1,60 +0,0 @@
+-import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+-import { Router } from '@angular/router';
+-import { finalize } from 'rxjs';
+-import { NotificationService } from '../../../../core/services/notification.service';
+-import { ProjectService } from '../../../../core/services/project.service';
+-import { TaskService } from '../../../../core/services/task.service';
+-import { httpErrorMessage } from '../../../../core/utils/http-error';
+-import { TaskForm, TaskFormValue } from '../task-form/task-form';
+-
+-/** Route enfant projects/:id/tasks/:taskId/edit : TaskForm en mode modification. */
+-@Component({
+-  selector: 'app-task-edit',
+-  imports: [TaskForm],
+-  templateUrl: './task-edit.html',
+-})
+-export class TaskEdit {
+-  private readonly projectService = inject(ProjectService);
+-  private readonly taskService = inject(TaskService);
+-  private readonly notifications = inject(NotificationService);
+-  private readonly router = inject(Router);
+-
+-  /** Id du projet (hérité du parent) et id de la tâche. */
+-  readonly id = input.required<string>();
+-  readonly taskId = input.required<string>();
+-
+-  protected readonly loading = this.projectService.loading;
+-
+-  protected readonly task = computed(() =>
+-    this.projectService
+-      .projects()
+-      .find(p => p.id === Number(this.id()))
+-      ?.tasks.find(t => t.id === Number(this.taskId())),
+-  );
+-
+-  protected readonly saving = signal(false);
+-  private readonly form = viewChild(TaskForm);
+-
+-  constructor() {
+-    this.projectService.loadProjects();
+-  }
+-
+-  protected onSaved(value: TaskFormValue): void {
+-    this.saving.set(true);
+-    this.taskService
+-      .updateTask(Number(this.taskId()), value)
+-      .pipe(finalize(() => this.saving.set(false)))
+-      .subscribe({
+-        next: task => {
+-          this.form()?.reset();
+-          this.notifications.success(`Tâche « ${task.title} » modifiée.`);
+-          this.backToProject();
+-        },
+-        error: err => this.notifications.error(httpErrorMessage(err)),
+-      });
+-  }
+-
+-  protected backToProject(): void {
+-    this.router.navigate(['/projects', this.id()]);
+-  }
+-}
+diff --git a/src/app/features/projects/components/task-form/task-form.ts b/src/app/features/projects/components/task-form/task-form.ts
+index d22a4ee..311c678 100644
+--- a/src/app/features/projects/components/task-form/task-form.ts
++++ b/src/app/features/projects/components/task-form/task-form.ts
+@@ -118,6 +118,11 @@ export class TaskForm {
+     this.saved.emit(value);
+   }
+ 
++  /** Vrai si l'utilisateur a modifié le formulaire (confirmation avant fermeture de la fenêtre). */
++  isDirty(): boolean {
++    return this.form.dirty;
++  }
++
+   /** Réinitialise le formulaire (appelé par le parent après un enregistrement réussi). */
+   reset(): void {
+     this.form.reset();
+diff --git a/src/app/features/projects/components/task-item/task-item.html b/src/app/features/projects/components/task-item/task-item.html
+index e8654a2..2cbe4b4 100644
+--- a/src/app/features/projects/components/task-item/task-item.html
++++ b/src/app/features/projects/components/task-item/task-item.html
+@@ -79,11 +79,12 @@
+       Changer le statut
+     </button>
+     @if (projectId() !== undefined) {
+-      <a
+-        [routerLink]="['/projects', projectId(), 'tasks', task().id, 'edit']"
++      <button
++        type="button"
++        (click)="editTask()"
+         class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
+         Modifier
+-      </a>
++      </button>
+     }
+   </div>
+ 
+diff --git a/src/app/features/projects/components/task-item/task-item.spec.ts b/src/app/features/projects/components/task-item/task-item.spec.ts
+index c59cac7..ce5e8e7 100644
+--- a/src/app/features/projects/components/task-item/task-item.spec.ts
++++ b/src/app/features/projects/components/task-item/task-item.spec.ts
+@@ -1,5 +1,7 @@
++import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+-import { provideRouter } from '@angular/router';
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { TaskItem } from './task-item';
+ 
+ describe('TaskItem', () => {
+@@ -8,7 +10,7 @@ describe('TaskItem', () => {
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
+       imports: [TaskItem],
+-      providers: [provideRouter([])],
++      providers: [provideHttpClient(), provideHttpClientTesting()],
+     }).compileComponents();
+     fixture = TestBed.createComponent(TaskItem);
+     fixture.componentRef.setInput('task', {
+@@ -21,13 +23,19 @@ describe('TaskItem', () => {
+     expect(fixture.componentInstance).toBeTruthy();
+   });
+ 
+-  it('shows the edit link only when the project id is known', async () => {
++  it('shows « Modifier » only when the project id is known, and opens the task pop-up', async () => {
+     const el = fixture.nativeElement as HTMLElement;
+-    expect(el.querySelector('a')).toBeNull();
++    const editButton = () =>
++      Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Modifier'));
++    expect(editButton()).toBeUndefined();
+ 
+     fixture.componentRef.setInput('projectId', 7);
+     await fixture.whenStable();
+-    expect(el.querySelector('a')!.getAttribute('href')).toBe('/projects/7/tasks/1/edit');
++    editButton()!.click();
++
++    const current = TestBed.inject(FormDialogService).current();
++    expect(current).toMatchObject({ kind: 'task', projectId: 7 });
++    expect(el.querySelector('a')).toBeNull(); // plus de navigation vers /projects/7/tasks/1/edit
+   });
+ 
+   it('emits the next status', () => {
+diff --git a/src/app/features/projects/components/task-item/task-item.ts b/src/app/features/projects/components/task-item/task-item.ts
+index 5bdf97e..99148ae 100644
+--- a/src/app/features/projects/components/task-item/task-item.ts
++++ b/src/app/features/projects/components/task-item/task-item.ts
+@@ -1,9 +1,9 @@
+-import { Component, input, output } from '@angular/core';
++import { Component, inject, input, output } from '@angular/core';
+ import { DatePipe, NgClass } from '@angular/common';
+-import { RouterLink } from '@angular/router';
+ 
+ import { Task, TaskStatus } from '../../models/task.model';
+ 
++import { FormDialogService } from '../../../../core/services/form-dialog.service';
+ import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
+ import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
+ 
+@@ -13,18 +13,20 @@ import { OverdueDirective } from '../../../../shared/directives/overdue';
+ @Component({
+   selector: 'app-task-item',
+   standalone: true,
+-  imports: [NgClass, DatePipe, RouterLink, TruncatePipe, DeadlinePipe, HighlightDirective, OverdueDirective],
++  imports: [NgClass, DatePipe, TruncatePipe, DeadlinePipe, HighlightDirective, OverdueDirective],
+   templateUrl: './task-item.html',
+   styleUrl: './task-item.css'
+ })
+ export class TaskItem {
++  private readonly dialog = inject(FormDialogService);
++
+   task = input.required<Task>();
+   showAssignee = input<boolean>(false);
+   assigneeName = input<string | null>(null);
+ 
+   // NEW: event sent to the parent (TaskList)
+   taskStatusChange = output<TaskStatus>();
+-  /** Id du projet : nécessaire pour le lien « Modifier » (/projects/:id/tasks/:taskId/edit). */
++  /** Id du projet : nécessaire pour ouvrir le formulaire « Modifier » (pop-up). */
+   projectId = input<number | undefined>(undefined);
+ 
+   // NEW: status cycle
+@@ -34,6 +36,12 @@ export class TaskItem {
+     'Terminé': 'En attente',
+   };
+ 
++  /** Ouvre le formulaire de modification de la tâche en pop-up. */
++  editTask(): void {
++    const projectId = this.projectId();
++    if (projectId !== undefined) this.dialog.openTask(projectId, this.task());
++  }
++
+   // NEW: called by the button
+   changeStatus(): void {
+     this.taskStatusChange.emit(this.nextStatus[this.task().status]);
+diff --git a/src/app/shared/components/modal/modal.ts b/src/app/shared/components/modal/modal.ts
+index d7750c9..8e7b904 100644
+--- a/src/app/shared/components/modal/modal.ts
++++ b/src/app/shared/components/modal/modal.ts
+@@ -1,4 +1,5 @@
+-import { Component, input, output } from '@angular/core';
++import { DOCUMENT } from '@angular/common';
++import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, output } from '@angular/core';
+ 
+ /** Boîte de dialogue réutilisable : le contenu est projeté via <ng-content>. */
+ @Component({
+@@ -6,17 +7,19 @@ import { Component, input, output } from '@angular/core';
+   host: { '(document:keydown.escape)': 'closed.emit()' },
+   template: `
+     <div class="fixed inset-0 z-40 flex items-center justify-center p-4">
+-      <div class="absolute inset-0 bg-gray-900/50" (click)="closed.emit()"></div>
++      <div
++        class="absolute inset-0 animate-fade-in bg-slate-900/50 backdrop-blur-sm motion-reduce:animate-none"
++        (click)="closed.emit()"></div>
+ 
+       <div
+         role="dialog"
+         aria-modal="true"
+         [attr.aria-label]="title()"
+-        class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
+-        <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+-          <h2 class="text-lg font-bold text-gray-900">{{ title() }}</h2>
++        class="relative max-h-[90vh] w-full max-w-2xl animate-modal-in overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 motion-reduce:animate-none">
++        <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-6 py-4 backdrop-blur">
++          <h2 class="text-lg font-bold text-slate-900">{{ title() }}</h2>
+           <button type="button" (click)="closed.emit()" aria-label="Fermer"
+-            class="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100">✕</button>
++            class="rounded-lg px-2.5 py-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">✕</button>
+         </div>
+         <div class="p-6">
+           <ng-content />
+@@ -28,4 +31,15 @@ import { Component, input, output } from '@angular/core';
+ export class Modal {
+   title = input.required<string>();
+   closed = output<void>();
++
++  constructor() {
++    // Bloque le défilement de la page derrière la fenêtre.
++    const body = inject(DOCUMENT).body;
++    body.style.overflow = 'hidden';
++    inject(DestroyRef).onDestroy(() => (body.style.overflow = ''));
++
++    // Place le focus sur le premier champ du formulaire à l'ouverture.
++    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
++    afterNextRender(() => host.querySelector<HTMLElement>('input, select, textarea')?.focus());
++  }
+ }
+diff --git a/src/styles.css b/src/styles.css
+index d8a44d0..f726aa8 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1,4 +1,20 @@
+-@import "tailwindcss";/* You can add global styles to this file, and also import other style files */
++@import "tailwindcss";
++
++/* Animations des fenêtres modales (voir shared/components/modal) */
++@theme {
++  --animate-fade-in: fade-in 0.2s ease-out both;
++  --animate-modal-in: modal-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
++
++  @keyframes fade-in {
++    from { opacity: 0; }
++    to { opacity: 1; }
++  }
++  @keyframes modal-in {
++    from { opacity: 0; transform: translateY(14px) scale(0.97); }
++    to { opacity: 1; transform: none; }
++  }
++}
++/* You can add global styles to this file, and also import other style files */
+ 
+ /* Styles réutilisables des formulaires et boutons (même charte : indigo / gris) */
+ @layer components {
+-- 
+2.43.0
+

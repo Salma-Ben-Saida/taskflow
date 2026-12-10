@@ -1,9 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
-import { RouterLink } from '@angular/router';
 
 import { Task, TaskStatus } from '../../models/task.model';
 
+import { FormDialogService } from '../../../../core/services/form-dialog.service';
 import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
 import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
 
@@ -13,18 +13,20 @@ import { OverdueDirective } from '../../../../shared/directives/overdue';
 @Component({
   selector: 'app-task-item',
   standalone: true,
-  imports: [NgClass, DatePipe, RouterLink, TruncatePipe, DeadlinePipe, HighlightDirective, OverdueDirective],
+  imports: [NgClass, DatePipe, TruncatePipe, DeadlinePipe, HighlightDirective, OverdueDirective],
   templateUrl: './task-item.html',
   styleUrl: './task-item.css'
 })
 export class TaskItem {
+  private readonly dialog = inject(FormDialogService);
+
   task = input.required<Task>();
   showAssignee = input<boolean>(false);
   assigneeName = input<string | null>(null);
 
   // NEW: event sent to the parent (TaskList)
   taskStatusChange = output<TaskStatus>();
-  /** Id du projet : nécessaire pour le lien « Modifier » (/projects/:id/tasks/:taskId/edit). */
+  /** Id du projet : nécessaire pour ouvrir le formulaire « Modifier » (pop-up). */
   projectId = input<number | undefined>(undefined);
 
   // NEW: status cycle
@@ -33,6 +35,12 @@ export class TaskItem {
     'En cours': 'Terminé',
     'Terminé': 'En attente',
   };
+
+  /** Ouvre le formulaire de modification de la tâche en pop-up. */
+  editTask(): void {
+    const projectId = this.projectId();
+    if (projectId !== undefined) this.dialog.openTask(projectId, this.task());
+  }
 
   // NEW: called by the button
   changeStatus(): void {

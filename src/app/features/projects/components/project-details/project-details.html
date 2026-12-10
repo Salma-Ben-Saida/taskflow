@@ -40,7 +40,7 @@
     </div>
 
     <div class="flex gap-2 pt-2">
-      <a [routerLink]="['/projects', project().id, 'edit']" class="btn-secondary">Modifier le projet</a>
+      <button type="button" (click)="editProject()" class="btn-secondary">Modifier le projet</button>
     </div>
   </section>
 
@@ -48,9 +48,9 @@
   <section class="bg-white shadow-md rounded-xl p-8 space-y-4">
     <div class="flex items-center justify-between gap-2">
       <h3 class="text-lg font-bold text-gray-900">Tâches</h3>
-      <a [routerLink]="['/projects', project().id, 'tasks', 'new']" class="btn-primary btn-sm">
+      <button type="button" (click)="addTask()" class="btn-primary btn-sm">
         + Ajouter une tâche
-      </a>
+      </button>
     </div>
 
     <app-task-list
@@ -59,9 +59,6 @@
       [showAssignee]="true"
       (taskStatusChange)="onTaskStatusChange($event)" />
   </section>
-
-  <!-- Routes enfants : tasks/new (TaskCreate) et tasks/:taskId/edit (TaskEdit) -->
-  <router-outlet />
 
   <!-- Commentaires -->
   <section class="bg-white shadow-md rounded-xl p-8 space-y-4">

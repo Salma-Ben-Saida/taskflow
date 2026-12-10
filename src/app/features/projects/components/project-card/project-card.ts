@@ -1,34 +1,51 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import {
-  CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle,
-  PercentPipe, UpperCasePipe, SlicePipe,
+  CurrencyPipe, DatePipe, DecimalPipe, PercentPipe, UpperCasePipe, SlicePipe,
 } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Project } from '../../models/project.model';
-import { TaskStatus, TaskStatusChange } from '../../models/task.model';
+import { TaskPriority, TaskStatus, TaskStatusChange } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
 import { FavoritesService } from '../../../../core/services/favorites.service';
+import { FormDialogService } from '../../../../core/services/form-dialog.service';
 
 @Component({
   selector: 'app-project-card',
   imports: [
-    RouterLink, TaskList, NgStyle, UpperCasePipe, DatePipe, CurrencyPipe,
-    PercentPipe, DecimalPipe, KeyValuePipe, SlicePipe
+    RouterLink, TaskList, UpperCasePipe, DatePipe, CurrencyPipe,
+    PercentPipe, DecimalPipe, SlicePipe,
   ],
   templateUrl: './project-card.html',
   host: { class: 'block' },
 })
 export class ProjectCard {
   protected readonly favorites = inject(FavoritesService);
+  private readonly dialog = inject(FormDialogService);
 
   project = input.required<Project>();
   taskStatusChange = output<TaskStatusChange>();
   deleteRequested = output<Project>();
 
+  /** Carte dépliée : affiche la section « Tâches » sous le résumé. */
+  expanded = signal(false);
   showAllTasks = signal(false);
+
+  readonly priorities: TaskPriority[] = ['Haute', 'Moyenne', 'Basse'];
+
+  toggleExpanded(): void {
+    this.expanded.update(value => !value);
+  }
 
   toggleTasks(): void {
     this.showAllTasks.update(value => !value);
+  }
+
+  editProject(): void {
+    this.dialog.openProject(this.project());
+  }
+
+  addTask(): void {
+    this.dialog.openTask(this.project().id);
   }
 
   // Adds the projectId then forwards upward
@@ -47,6 +64,25 @@ export class ProjectCard {
       'Terminé': 'bg-green-100 text-green-800',
     };
     return map[status];
+  }
+
+  /** Liseré coloré en haut de la carte, selon le statut. */
+  accentClass(status: Project['status']): string {
+    const map: Record<Project['status'], string> = {
+      'En attente': 'bg-linear-to-r from-amber-300 to-amber-500',
+      'En cours': 'bg-linear-to-r from-sky-400 to-indigo-500',
+      'Terminé': 'bg-linear-to-r from-emerald-400 to-green-500',
+    };
+    return map[status];
+  }
+
+  priorityDot(priority: TaskPriority): string {
+    const map: Record<TaskPriority, string> = {
+      Haute: 'bg-red-500',
+      Moyenne: 'bg-orange-400',
+      Basse: 'bg-slate-400',
+    };
+    return map[priority];
   }
 
   completedCount = computed(

@@ -1,0 +1,19 @@
+@if (projectDialog(); as d) {
+  <app-modal [title]="d.project ? 'Modifier le projet' : 'Nouveau projet'" (closed)="requestClose()">
+    <app-project-form
+      [project]="d.project"
+      [saving]="saving()"
+      (saved)="saveProject($event, d.project)"
+      (cancelled)="requestClose()" />
+  </app-modal>
+}
+
+@if (taskDialog(); as d) {
+  <app-modal [title]="d.task ? 'Modifier la tâche' : 'Nouvelle tâche'" (closed)="requestClose()">
+    <app-task-form
+      [task]="d.task"
+      [saving]="saving()"
+      (saved)="saveTask($event, d.projectId, d.task)"
+      (cancelled)="requestClose()" />
+  </app-modal>
+}

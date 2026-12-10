@@ -1,6 +1,8 @@
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import { FormDialogService } from '../../../../core/services/form-dialog.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { ProjectService } from '../../../../core/services/project.service';
 import { TaskService } from '../../../../core/services/task.service';
@@ -13,13 +15,13 @@ import { TaskList } from '../task-list/task-list';
 
 /**
  * Page /projects/:id. Le projet est fourni par `projectResolver` (input `project`) :
- * le composant ne charge rien lui-même. Les formulaires de tâche (routes enfants)
- * s'affichent dans le second <router-outlet />.
+ * le composant ne charge rien lui-même. Les formulaires projet / tâche s'ouvrent en pop-up
+ * (FormDialogService) ; après un enregistrement, la route est rechargée pour relancer le resolver.
  */
 @Component({
   selector: 'app-project-details',
   imports: [
-    RouterLink, RouterOutlet, TaskList, CommentForm,
+    RouterLink, TaskList, CommentForm,
     DatePipe, CurrencyPipe, PercentPipe,
   ],
   templateUrl: './project-details.html',
@@ -29,6 +31,7 @@ export class ProjectDetails {
   private readonly taskService = inject(TaskService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(FormDialogService);
 
   /** Projet résolu avant l'affichage de la route (resolve: { project: projectResolver }). */
   readonly project = input.required<Project>();
@@ -47,6 +50,21 @@ export class ProjectDetails {
   constructor() {
     // Les formulaires de tâche s'appuient sur la liste partagée des projets.
     this.projectService.loadProjects();
+
+    // Un formulaire pop-up vient d'enregistrer : relance le resolver pour rafraîchir `project`.
+    this.dialog.saved.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
+  }
+
+  protected editProject(): void {
+    this.dialog.openProject(this.project());
+  }
+
+  protected addTask(): void {
+    this.dialog.openTask(this.project().id);
+  }
+
+  private reload(): void {
+    this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
   }
 
   protected statusClass(status: Project['status']): string {
@@ -61,7 +79,7 @@ export class ProjectDetails {
   protected onTaskStatusChange({ taskId, status }: Pick<TaskStatusChange, 'taskId' | 'status'>): void {
     this.taskService.updateTask(taskId, { status }).subscribe({
       // Relance les resolvers (runGuardsAndResolvers: 'always') pour rafraîchir `project`.
-      next: () => this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' }),
+      next: () => this.reload(),
       error: err => this.notifications.error(httpErrorMessage(err)),
     });
   }

@@ -1,10 +1,11 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Project, ProjectStatus } from '../../models/project.model';
 import { TaskStatusChange } from '../../models/task.model';
 import { ProjectService } from '../../../../core/services/project.service';
 import { TaskService } from '../../../../core/services/task.service';
+import { FormDialogService } from '../../../../core/services/form-dialog.service';
 import { FavoritesService } from '../../../../core/services/favorites.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { httpErrorMessage } from '../../../../core/utils/http-error';
@@ -14,7 +15,7 @@ import { ProjectCard } from '../project-card/project-card';
 
 @Component({
   selector: 'app-project-list',
-  imports: [FormsModule, RouterLink, ProjectCard, Pagination, EmptyState],
+  imports: [FormsModule, ProjectCard, Pagination, EmptyState],
   templateUrl: './project-list.html',
 })
 export class ProjectList {
@@ -22,6 +23,7 @@ export class ProjectList {
   private readonly taskService = inject(TaskService);
   private readonly notifications = inject(NotificationService);
   private readonly favorites = inject(FavoritesService);
+  private readonly dialog = inject(FormDialogService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -99,6 +101,11 @@ export class ProjectList {
 
   protected goToPage(page: number): void {
     this.requestedPage.set(page);
+  }
+
+  /** Ouvre le formulaire de création de projet en pop-up. */
+  protected openCreateDialog(): void {
+    this.dialog.openProject();
   }
 
   protected retry(): void {

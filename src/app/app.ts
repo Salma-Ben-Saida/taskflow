@@ -3,12 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet,
 } from '@angular/router';
+import { FormDialog } from './features/projects/components/form-dialog/form-dialog';
 import { AppHeader } from './shared/components/app-header/app-header';
 import { ToastContainer } from './shared/components/toast-container/toast-container';
 
 @Component({
   selector: 'app-root',
-  imports: [AppHeader, RouterOutlet, ToastContainer],
+  imports: [AppHeader, RouterOutlet, ToastContainer, FormDialog],
   templateUrl: './app.html',
 })
 export class App {

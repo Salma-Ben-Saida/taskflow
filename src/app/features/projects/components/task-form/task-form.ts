@@ -118,6 +118,11 @@ export class TaskForm {
     this.saved.emit(value);
   }
 
+  /** Vrai si l'utilisateur a modifié le formulaire (confirmation avant fermeture de la fenêtre). */
+  isDirty(): boolean {
+    return this.form.dirty;
+  }
+
   /** Réinitialise le formulaire (appelé par le parent après un enregistrement réussi). */
   reset(): void {
     this.form.reset();

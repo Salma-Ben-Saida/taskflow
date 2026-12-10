@@ -25,7 +25,7 @@
             <td class="px-4 py-3 text-right whitespace-nowrap">
               <a [routerLink]="['/projects', p.id]" class="text-indigo-600 hover:text-indigo-800">Détail</a>
               ·
-              <a [routerLink]="['/projects', p.id, 'edit']" class="text-indigo-600 hover:text-indigo-800">Modifier</a>
+              <button type="button" (click)="edit(p)" class="text-indigo-600 hover:text-indigo-800">Modifier</button>
             </td>
           </tr>
         } @empty {

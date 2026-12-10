@@ -1,5 +1,14 @@
 <div class="max-w-7xl mx-auto p-6 space-y-6">
 
+  <!-- Titre -->
+  <div>
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Projets</h2>
+    <p class="mt-1 text-sm text-slate-500">
+      {{ filteredProjects().length }} projet{{ filteredProjects().length > 1 ? 's' : '' }}
+      · Cliquez sur une carte pour afficher ses tâches.
+    </p>
+  </div>
+
   <!-- Barre d'outils -->
   <div class="flex flex-col gap-3 lg:flex-row">
     <input
@@ -8,13 +17,13 @@
       aria-label="Rechercher un projet"
       [ngModel]="searchTerm()"
       (ngModelChange)="setSearch($event)"
-      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500" />
 
     <select
       aria-label="Filtrer par statut"
       [ngModel]="statusFilter()"
       (ngModelChange)="setStatus($event)"
-      class="border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:w-52">
+      class="rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500 lg:w-52">
       <option value="all">Tous les statuts</option>
       @for (s of statuses; track s) {
         <option [value]="s">{{ s }}</option>
@@ -25,18 +34,19 @@
       type="button"
       (click)="toggleFavorites()"
       [attr.aria-pressed]="favoritesOnly()"
-      class="border rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+      class="rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap shadow-sm transition-colors"
       [class]="favoritesOnly()
         ? 'border-yellow-400 bg-yellow-50 text-yellow-800'
-        : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'">
+        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
       {{ favoritesOnly() ? '★' : '☆' }} Favoris
     </button>
 
-    <a
-      routerLink="/projects/new"
-      class="bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-medium px-5 py-2 rounded-lg whitespace-nowrap transition-colors">
+    <button
+      type="button"
+      (click)="openCreateDialog()"
+      class="btn-primary whitespace-nowrap rounded-xl px-5 shadow-sm">
       + Nouveau projet
-    </a>
+    </button>
   </div>
 
   <!-- Erreur de chargement -->
@@ -54,11 +64,11 @@
   @if (loading() && projects().length === 0) {
     <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Chargement des projets">
       @for (i of [1, 2, 3]; track i) {
-        <div class="h-[32rem] animate-pulse rounded-xl bg-gray-200"></div>
+        <div class="h-80 animate-pulse rounded-2xl bg-slate-200"></div>
       }
     </div>
   } @else {
-    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr items-stretch">
+    <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
       @for (project of pagedProjects(); track project.id) {
         <app-project-card
           [project]="project"

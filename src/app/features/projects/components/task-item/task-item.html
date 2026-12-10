@@ -79,11 +79,12 @@
       Changer le statut
     </button>
     @if (projectId() !== undefined) {
-      <a
-        [routerLink]="['/projects', projectId(), 'tasks', task().id, 'edit']"
+      <button
+        type="button"
+        (click)="editTask()"
         class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
         Modifier
-      </a>
+      </button>
     }
   </div>
 

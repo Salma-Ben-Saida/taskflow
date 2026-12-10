@@ -1,122 +1,165 @@
+<article
+  class="flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+  [class]="expanded() ? 'shadow-lg ring-indigo-300' : 'shadow-sm ring-slate-200 hover:ring-indigo-200'">
 
-<div class="bg-white shadow-md rounded-xl p-8 space-y-5 h-full min-h-[32rem] flex flex-col">
+  <!-- Liseré de statut -->
+  <div class="h-1.5 shrink-0" [class]="accentClass(project().status)"></div>
 
-  <div class="flex items-start justify-between gap-2">
-    <h2 class="min-w-0 truncate text-xl font-bold text-gray-900" [title]="project().name">
-      {{ project().name | uppercase }}
-    </h2>
+  <!-- ===== Résumé (toujours visible) : un clic sur cette zone déplie / replie les tâches ===== -->
+  <div class="flex cursor-pointer flex-col gap-4 p-6" (click)="toggleExpanded()">
 
-    <div class="flex items-center gap-2 shrink-0">
-      <span
-        class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap"
-        [class]="statusClass(project().status)">
-        {{ project().status }}
-      </span>
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="truncate text-lg font-bold tracking-tight text-slate-900" [title]="project().name">
+          {{ project().name | uppercase }}
+        </h2>
+        <span
+          class="mt-1.5 inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-xs font-semibold"
+          [class]="statusClass(project().status)">
+          {{ project().status }}
+        </span>
+      </div>
 
-      <button
-        type="button"
-        (click)="favorites.toggle(project().id)"
-        class="text-2xl leading-none"
-        [class]="favorites.isFavorite(project().id) ? 'text-yellow-500' : 'text-gray-300 hover:text-yellow-400'"
-        [attr.aria-pressed]="favorites.isFavorite(project().id)"
-        [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
-        {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
-      </button>
-    </div>
-  </div>
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          (click)="$event.stopPropagation(); favorites.toggle(project().id)"
+          class="rounded-full p-1.5 text-2xl leading-none transition-colors hover:bg-slate-100"
+          [class]="favorites.isFavorite(project().id) ? 'text-yellow-500' : 'text-slate-300 hover:text-yellow-400'"
+          [attr.aria-pressed]="favorites.isFavorite(project().id)"
+          [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+          {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
+        </button>
 
-  <p class="text-sm text-gray-600 line-clamp-2 min-h-10">
-    {{ project().description }}
-  </p>
-
-  <!-- Bloc d'indicateurs : toujours les mêmes lignes pour aligner toutes les cartes -->
-  <div class="text-sm text-gray-700 space-y-1">
-
-    <p>Début : {{ project().startDate | date:'dd MMMM y' }}</p>
-    <p>Budget : {{ project().budget | currency:'TND':'code':'1.2-2' }}</p>
-    <p>Tâches terminées : {{ completedCount() }} / {{ project().tasks.length }}</p>
-    <p>Réalisation : {{ completionRate() | percent:'1.0-0' }}</p>
-    <p>Coût moyen / tâche : {{ averageCost() | number:'1.0-0' }}</p>
-
-    <div class="w-full bg-gray-200 rounded-full h-2">
-      <div
-        class="h-2 rounded-full"
-        [ngStyle]="{
-          'width': (completionRate() * 100) + '%',
-          'background-color': barColor
-        }">
+        <button
+          type="button"
+          (click)="$event.stopPropagation(); toggleExpanded()"
+          class="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-controls]="'tasks-' + project().id"
+          [attr.aria-label]="expanded() ? 'Masquer les tâches' : 'Afficher les tâches'">
+          <svg
+            class="h-5 w-5 transition-transform duration-300 motion-reduce:transition-none"
+            [class.rotate-180]="expanded()"
+            viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 7.5 5 5 5-5" />
+          </svg>
+        </button>
       </div>
     </div>
 
-    @if (project().tasks.length === 0) {
-      <p class="italic">Aucune tâche pour le moment</p>
-    } @else if (completionRate() === 1) {
-      <p class="font-semibold text-green-700">Projet terminé</p>
-    } @else if (completionRate() > 0) {
-      <p class="font-semibold text-blue-700">En progression</p>
-    } @else {
-      <p class="font-semibold text-gray-600">Pas encore démarré</p>
-    }
-
-    <p class="text-xs text-gray-500">
-      @for (item of priorityCounts() | keyvalue; track item.key) {
-        {{ item.key }} : {{ item.value }}@if (!$last) { · }
-      }
+    <p class="line-clamp-2 min-h-10 text-sm text-slate-600">
+      {{ project().description }}
     </p>
 
-  </div>
+    <!-- Indicateurs : toujours les mêmes blocs pour aligner toutes les cartes -->
+    <dl class="grid grid-cols-2 gap-3 text-sm">
+      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
+        <dt class="text-xs text-slate-500">Début</dt>
+        <dd class="font-semibold text-slate-800">{{ project().startDate | date:'dd MMM y' }}</dd>
+      </div>
+      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
+        <dt class="text-xs text-slate-500">Budget</dt>
+        <dd class="truncate font-semibold text-slate-800">{{ project().budget | currency:'TND':'code':'1.2-2' }}</dd>
+      </div>
+      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
+        <dt class="text-xs text-slate-500">Tâches terminées</dt>
+        <dd class="font-semibold text-slate-800">{{ completedCount() }} / {{ project().tasks.length }}</dd>
+      </div>
+      <div class="rounded-xl bg-slate-50 px-3 py-2.5">
+        <dt class="text-xs text-slate-500">Coût moyen / tâche</dt>
+        <dd class="font-semibold text-slate-800">{{ averageCost() | number:'1.0-0' }}</dd>
+      </div>
+    </dl>
 
-  <!-- flex-col : le lien « Voir toutes les tâches » est collé en bas pour être aligné d'une carte à l'autre -->
-  <div class="flex flex-1 flex-col">
-    <div class="mb-3 flex items-center justify-between gap-2">
-      <h3 class="text-sm font-semibold text-gray-700">Tâches</h3>
-      <a
-        [routerLink]="['/projects', project().id, 'tasks', 'new']"
-        class="text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium px-3 py-1 rounded-lg">
-        + Ajouter une tâche
-      </a>
+    <div>
+      <div class="mb-1.5 flex items-center justify-between text-xs">
+        @if (project().tasks.length === 0) {
+          <span class="italic text-slate-500">Aucune tâche pour le moment</span>
+        } @else if (completionRate() === 1) {
+          <span class="font-semibold text-green-700">Projet terminé</span>
+        } @else if (completionRate() > 0) {
+          <span class="font-semibold text-blue-700">En progression</span>
+        } @else {
+          <span class="font-semibold text-slate-600">Pas encore démarré</span>
+        }
+        <span class="font-semibold text-slate-700">Réalisation : {{ completionRate() | percent:'1.0-0' }}</span>
+      </div>
+      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div
+          class="h-full rounded-full transition-all duration-700 ease-out motion-reduce:transition-none"
+          [style.width.%]="completionRate() * 100"
+          [style.background-color]="barColor">
+        </div>
+      </div>
     </div>
 
-    <app-task-list
-      [tasks]="showAllTasks()
-        ? project().tasks
-        : (project().tasks | slice:0:3)"
-      [projectId]="project().id"
-      [showAssignee]="true"
-      (taskStatusChange)="onTaskStatusChange($event)"
-    />
-
-    @if (project().tasks.length > 3) {
-      <button
-        type="button"
-        (click)="toggleTasks()"
-        class="mt-auto self-start pt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800">
-        @if (showAllTasks()) {
-          Voir moins ▲
-        } @else {
-          Voir toutes les tâches ({{ project().tasks.length }}) ▼
-        }
-      </button>
-    }
+    <div class="flex flex-wrap gap-1.5 text-xs">
+      @for (p of priorities; track p) {
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
+          <span class="h-1.5 w-1.5 rounded-full" [class]="priorityDot(p)"></span>
+          {{ p }} : {{ priorityCounts()[p] }}
+        </span>
+      }
+    </div>
   </div>
 
-  <div class="mt-auto space-y-2">
-    <a
-      [routerLink]="['/projects', project().id]"
-      class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-medium py-3 rounded-lg transition-colors">
+  <!--
+    ===== Tâches (dépliable) =====
+    Animation de hauteur via grid-template-rows 0fr → 1fr. `flex-1` : la zone s'étire avec la carte,
+    donc deux cartes dépliées d'une même ligne restent alignées (« Voir plus » et pied de carte en bas).
+  -->
+  <div
+    [id]="'tasks-' + project().id"
+    class="grid flex-1 transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
+    [class]="expanded() ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+    [attr.inert]="expanded() ? null : ''">
+    <div class="min-h-0 overflow-hidden">
+      <div class="flex h-full flex-col border-t border-slate-100 px-6 pb-5 pt-4">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-slate-700">Tâches ({{ project().tasks.length }})</h3>
+          <button type="button" (click)="addTask()" class="btn-secondary btn-sm">
+            + Ajouter une tâche
+          </button>
+        </div>
+
+        <app-task-list
+          [tasks]="showAllTasks()
+            ? project().tasks
+            : (project().tasks | slice:0:3)"
+          [projectId]="project().id"
+          [showAssignee]="true"
+          (taskStatusChange)="onTaskStatusChange($event)"
+        />
+
+        @if (project().tasks.length > 3) {
+          <button
+            type="button"
+            (click)="toggleTasks()"
+            class="mt-auto self-start pt-3 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800">
+            @if (showAllTasks()) {
+              Voir moins ▲
+            } @else {
+              Voir toutes les tâches ({{ project().tasks.length }}) ▼
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Actions (toujours visibles, collées en bas pour s'aligner d'une carte à l'autre) ===== -->
+  <div class="mt-auto flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+    <a [routerLink]="['/projects', project().id]" class="btn-primary flex-1">
       Voir le détail
     </a>
-
-    <div class="grid grid-cols-2 gap-2">
-      <a [routerLink]="['/projects', project().id, 'edit']"
-        class="border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-center text-sm font-medium py-2 rounded-lg transition-colors">
-        Modifier
-      </a>
-      <button type="button" (click)="deleteRequested.emit(project())"
-        class="border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-medium py-2 rounded-lg transition-colors">
-        Supprimer
-      </button>
-    </div>
+    <button type="button" (click)="editProject()" class="btn-secondary">
+      Modifier
+    </button>
+    <button type="button" (click)="deleteRequested.emit(project())" class="btn-danger">
+      Supprimer
+    </button>
   </div>
 
-</div>
+</article>

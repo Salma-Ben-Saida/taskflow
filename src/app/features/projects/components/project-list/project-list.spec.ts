@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { FormDialogService } from '../../../../core/services/form-dialog.service';
 import { ProjectList } from './project-list';
 
 describe('ProjectList', () => {
@@ -21,10 +22,13 @@ describe('ProjectList', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('points « Nouveau projet » to /projects/new', () => {
+  it('opens the « Nouveau projet » form as a pop-up instead of navigating', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const link = Array.from(el.querySelectorAll('a')).find(a => a.textContent?.includes('Nouveau projet'))!;
-    expect(link.getAttribute('href')).toBe('/projects/new');
+    expect(Array.from(el.querySelectorAll('a')).some(a => a.textContent?.includes('Nouveau projet'))).toBe(false);
+
+    const button = Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Nouveau projet'))!;
+    button.click();
+    expect(TestBed.inject(FormDialogService).current()).toEqual({ kind: 'project', project: null });
   });
 
   it('initialises the search term from the q query param', async () => {

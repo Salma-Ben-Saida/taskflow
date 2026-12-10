@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
 import { ProjectList } from './features/projects/components/project-list/project-list';
-import { ProjectCreate } from './features/projects/components/project-create/project-create';
+import { FormDialogService } from './core/services/form-dialog.service';
 import { Project } from './features/projects/models/project.model';
 
 const PROJECT: Project = {
@@ -88,26 +88,30 @@ describe('app routes', () => {
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Page introuvable');
   });
 
-  it('displays the task form under the project detail (child route, inherited :id)', async () => {
-    await navigateResolving('/projects/1/tasks/new', 1, PROJECT);
-    const el = harness.routeNativeElement as HTMLElement; // <app-project-details>
-    expect(el.querySelector('app-task-create app-task-form')).toBeTruthy();
+  it('has no dedicated form pages any more (forms are pop-ups)', async () => {
+    await harness.navigateByUrl('/projects/1/edit');
+    expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Page introuvable');
   });
 
-  it('does not match projects/new as an :id', async () => {
+  it('redirects projects/new to the list instead of matching it as an :id', async () => {
     await harness.navigateByUrl('/projects/new');
     flushLists();
-    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ProjectCreate);
+    expect(router.url).toBe('/projects');
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ProjectList);
   });
 
-  it('re-runs the resolver when coming back from a task form (runGuardsAndResolvers: always)', async () => {
-    await navigateResolving('/projects/1/tasks/new', 1, PROJECT);
+  it('re-runs the resolver after a pop-up form saves (runGuardsAndResolvers: always)', async () => {
+    await navigateResolving('/projects/1', 1, PROJECT);
 
     const withNewTask: Project = {
       ...PROJECT,
       tasks: [...PROJECT.tasks, { id: 2, title: 'Nouvelle', priority: 'Basse', status: 'En attente' }],
     };
-    await navigateResolving('/projects/1', 1, withNewTask);
+    TestBed.inject(FormDialogService).saved.next();
+    const req = await vi.waitFor(() => http.expectOne(r => r.url.endsWith('/projects/1')));
+    req.flush(withNewTask);
+    await harness.fixture.whenStable();
+    flushLists();
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Nouvelle');
   });
 
